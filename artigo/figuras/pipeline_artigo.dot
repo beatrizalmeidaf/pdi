@@ -1,0 +1,41 @@
+// Fluxo conceitual para o artigo (sem detalhes de implementação).
+// Gerar:  dot -Tpdf pipeline_artigo.dot -o pipeline_artigo.pdf
+digraph pipeline {
+  graph [rankdir=LR, bgcolor="white", fontname="Liberation Sans", fontsize=12, pad=0.08, nodesep=0.14, ranksep=0.30,
+         splines=spline, newrank=true]
+  node  [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=11, color="#9b9a92", penwidth=1.0,
+         fillcolor="#ffffff", fontcolor="#0b0b0b", margin="0.10,0.06"]
+  edge  [color="#77756f", penwidth=1.1, arrowsize=0.6]
+
+  x    [label=<<b>Imagem limpa</b> <i>x</i><br/><font point-size="9" color="#52514e">CIFAR-10 · Imagenette<br/>ImageNet-val</font>>, fillcolor="#f0efec"]
+
+  subgraph cluster_p {
+    label=<<b>Intervenção</b>>; labeljust=l; style="rounded,filled"; fillcolor="#eaf2fb"; color="#c9dcf2"; fontcolor="#2a78d6"
+    tech [label=<<b>Técnica <i>T</i>, dose <i>d</i></b><br/><font point-size="9" color="#52514e">14 técnicas · 106 doses<br/>(+ 6 de validação externa)</font>>]
+    orac [label=<<b>Filtro ideal</b><br/><font point-size="9" color="#52514e">remove/dobra 1 anel</font>>]
+  }
+
+  subgraph cluster_m {
+    label=<<b>Medição em (<i>x</i>, <i>y</i>)</b>>; labeljust=l; style="rounded,filled"; fillcolor="#fdf0ea"; color="#f6d3c2"; fontcolor="#c4521f"
+    spec [label=<<b>Espectro</b><br/><font point-size="9" color="#52514e"><i>D<sub>b</sub></i>, <i>D</i><sup>cor</sup><sub><i>b</i></sub>, coerência <i>ρ<sub>B</sub></i></font>>]
+    dec  [label=<<b>Classificador congelado</b><br/><font point-size="9" color="#52514e">acerto · flip<br/>12 modelos</font>>]
+  }
+
+  subgraph cluster_a {
+    label=<<b>Análise</b>>; labeljust=l; style="rounded,filled"; fillcolor="#e8f6f0"; color="#c4e9d9"; fontcolor="#13865d"
+    bmd  [label=<<b>Dose–resposta</b><br/><font point-size="9" color="#52514e">BMD · hormese · janela</font>>]
+    ire  [label=<<b>IRE</b><br/><font point-size="9" color="#52514e"><i>P</i>(flip) = 1 − e<sup>−IRE</sup><br/>validação LOTO</font>>]
+    conf [label=<<b>Margem conformal</b><br/><font point-size="9" color="#52514e">calibrada por técnica</font>>]
+    e4   [label=<<b>Adaptação</b><br/><font point-size="9" color="#52514e">BatchNorm · ajuste fino</font>>]
+  }
+
+  safe [label=<<b>Dose segura</b><br/><font point-size="9" color="#52514e">sem executar a rede</font>>, color="#13865d", penwidth=1.6]
+
+  x -> tech; x -> orac
+  tech -> spec [label=<<font point-size="9" color="#77756f"> <i>y</i> </font>>]; tech -> dec
+  orac -> spec; orac -> dec
+  dec -> bmd; spec -> ire; dec -> ire
+  dec -> e4 [style=dashed]
+  ire -> conf -> safe
+  { rank=same; bmd; ire; e4 }
+}

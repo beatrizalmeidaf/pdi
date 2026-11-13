@@ -1,0 +1,1087 @@
+%=======================================================================
+% main.tex  --  IEEEtran (conference)
+%
+% Artigo: Quando melhorar piora -- prevendo pelo espectro o dano do
+%         pre-processamento em classificadores.
+%
+% Figuras em ./figuras (recortadas de docs/figures, sem o titulo embutido;
+% pipeline_artigo.pdf gerado de pipeline_artigo.dot com graphviz).
+% Numeros conferidos contra results.md e docs/resultados/pub/*.csv.
+% Analises especificas do artigo:
+%   scripts/artigo_preditores_mesma_ligacao.py -> preditores_mesma_ligacao.csv
+%   scripts/artigo_hormese_confundidor.py      -> hormese_confundidor.csv
+%=======================================================================
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+% Se o Overleaf reclamar "Unknown option 'brazil'", basta comentar a linha
+% abaixo: o documento compila normalmente sem ela.
+\usepackage[brazil]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+
+\graphicspath{{figuras/}}
+
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicensure}{\textbf{Saída:}}
+\renewcommand{\algorithmicfor}{\textbf{para}}
+\renewcommand{\algorithmicto}{\textbf{até}}
+\renewcommand{\algorithmicdo}{\textbf{faça}}
+\renewcommand{\algorithmicendfor}{\textbf{fim para}}
+\renewcommand{\algorithmicif}{\textbf{se}}
+\renewcommand{\algorithmicthen}{\textbf{então}}
+\renewcommand{\algorithmicendif}{\textbf{fim se}}
+\renewcommand{\algorithmicreturn}{\textbf{retorne}}
+
+% notacao
+\newcommand{\IRE}{\mathrm{IRE}}
+\newcommand{\pflip}{\widehat{P}_{\mathrm{flip}}}
+\newcommand{\pp}{\,p.p.}
+
+\begin{document}
+
+\title{Quando Melhorar Piora: Prevendo pelo Espectro o Dano do
+Pré-Processamento em Classificadores}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Beatriz Almeida Felicio}
+\IEEEauthorblockA{\textit{Instituto de Informática} \\
+\textit{Universidade Federal de Goiás}\\
+Goiânia, Brasil \\
+beatrizfelicio@discente.ufg.br}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Júlio Cesar Alves Pereira}
+\IEEEauthorblockA{\textit{Instituto de Informática} \\
+\textit{Universidade Federal de Goiás}\\
+Goiânia, Brasil \\
+julio\_alves@discente.ufg.br}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Kamilla Jordana R. de Moura}
+\IEEEauthorblockA{\textit{Instituto de Informática} \\
+\textit{Universidade Federal de Goiás}\\
+Goiânia, Brasil \\
+kamillaregosino@discente.ufg.br}
+}
+
+\maketitle
+
+%=======================================================================
+\begin{abstract}
+Pipelines de visão computacional costumam aplicar técnicas clássicas de
+aprimoramento --- suavização, aguçamento, equalização, compressão --- antes do
+classificador, supondo que uma imagem com menos ruído, mais nitidez ou mais
+contraste é também uma entrada melhor para a rede. Mostramos que a ``dose''
+dessas técnicas deve ser medida no sinal, e não no parâmetro do algoritmo: a
+perda de coerência de fase que a técnica causa prevê o dano ao classificador e
+permite fixar uma dose segura sem executar a rede. Em 14 técnicas (106 doses),
+12 classificadores congelados (10 CNNs, ViT-B/16 e Swin-T) e três bases,
+incluindo as 50 mil imagens de validação do ImageNet, todas as técnicas têm um
+limiar de dano, frequentemente precoce, e nenhuma melhora o classificador em
+32 px. O ganho aparente do aguçamento leve em 224 px vem inteiramente de
+predições que saem de classes fora do subconjunto avaliado e quase desaparece
+no ImageNet completo. Propomos o Índice de Risco Espectral (IRE), um modelo de
+risco que combina energia da perturbação por anel de frequência, perturbação de
+cor e perda de coerência de fase. Em técnicas não vistas, ele prevê a taxa de
+mudança de decisão com $R^2$ de 0,86--0,91, contra 0,65--0,73 do LPIPS e
+$\le0{,}58$ do SSIM em 224 px, sob o mesmo ajuste; o parâmetro nominal atinge
+apenas 0,24--0,48. Como a queda de acurácia é limitada pela fração de decisões
+alteradas, o IRE vira um orçamento de dose; com uma margem conformal calibrada
+sobre técnicas, esse orçamento foi seguro para 13 de 14 técnicas deixadas de
+fora e para as 6 técnicas de validação externa.
+\end{abstract}
+
+\begin{IEEEkeywords}
+pré-processamento de imagem, robustez de classificadores, análise espectral,
+coerência de fase, dose--resposta, predição conformal
+\end{IEEEkeywords}
+
+%=======================================================================
+\section{Introdução}
+\label{sec:intro}
+%=======================================================================
+
+Entre a aquisição de uma imagem e o classificador, é comum inserir uma etapa
+que ``melhora'' a entrada: remoção de ruído, aguçamento, equalização de
+contraste, compressão. A suposição implícita é de que o classificador se
+beneficia das mesmas transformações que tornam a imagem mais limpa e mais
+nítida. Há, porém, evidência de que redes profundas usam como sinal de decisão
+componentes que o observador humano ignora --- textura, detalhe fino e energia
+em bandas que o olho não resolve
+\cite{wang2020hfc,geirhos2019texture,ilyas2019features,yin2019fourier}. Se é
+assim, o aprimoramento age justamente sobre o que o modelo usa para decidir
+(Fig.~\ref{fig:amostras}).
+
+A tese deste trabalho é que \textbf{a dose de um pré-processamento deve ser
+medida pelo que ele faz ao sinal, e não pelo parâmetro do algoritmo}. Medida
+assim --- em particular pela perda de coerência de fase ---, a dose de técnicas
+muito diferentes cai numa mesma régua, o dano ao classificador torna-se
+previsível para técnicas nunca testadas, e essa previsão vira uma dose segura
+que dispensa executar a rede. O escopo é deliberadamente o cenário mais comum
+em produção: imagens limpas, técnicas clássicas fixas e modelos pré-treinados
+congelados.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{amostras.png}
+\caption{Uma imagem do Imagenette sob oito condições e a variação média de
+acurácia top-1 (1000 classes) dos sete modelos de 224 px, em 2000 imagens. O
+\textit{unsharp} forte, visualmente ``mais nítido'', já custa 2,1\pp; um
+gaussiano com $\sigma=1$, quase imperceptível, custa 6,1\pp\ Os ganhos do
+aguçamento leve são analisados na Seção~\ref{sec:hormese}.}
+\label{fig:amostras}
+\end{figure*}
+
+Uma revisão sistemática que conduzimos sobre 29 estudos apontou três lacunas.
+A suposição raramente é testada para equalização e aguçamento, pois a evidência
+se concentra em desfoque, ruído e JPEG
+\cite{dodge2016quality,vasiljevic2016blur,hendrycks2019benchmarking}. A
+``dose'' de uma técnica é medida pelo seu parâmetro ($\sigma$, qualidade), que
+não é comparável entre técnicas. E a hipótese espectral --- o dano decorre da
+remoção de alta frequência --- permanece qualitativa
+\cite{yin2019fourier,wang2020hfc}.
+
+\textbf{Por que não simplesmente executar a rede?} Medir o dano de uma técnica
+executando o modelo é barato, e a distância entre as \textit{features} da
+própria rede prevê a mudança de decisão quase perfeitamente
+(Tabela~\ref{tab:preditores}). Um preditor que olha só a imagem precisa
+oferecer outra coisa, e o IRE oferece três: (i) \emph{explicação} --- o risco
+se decompõe em estrutura, energia e cor, o que diz \emph{por que} uma técnica
+prejudica e como modificá-la (por exemplo, desligar a subamostragem de croma
+do JPEG); (ii) \emph{transferência} --- um perfil espectral ajustado em alguns
+modelos serve a um modelo novo com um único número de escala, enquanto a
+distância entre \textit{features} é própria de cada rede; e (iii)
+\emph{garantia} --- por ser uma probabilidade de mudança de decisão, o IRE
+vira um orçamento com cobertura mensurável, utilizável antes de a técnica ou
+o modelo estarem disponíveis.
+
+Respondemos a três perguntas, com modelos congelados: \textbf{(Q1)} a partir de
+que dose cada técnica prejudica o classificador, e alguma dose ajuda?
+\textbf{(Q2)} o dano é previsível pelo que a técnica faz ao espectro?
+\textbf{(Q3)} a perda é deslocamento de domínio ou informação destruída? As
+contribuições são:
+\begin{enumerate}
+\item \textbf{Limiares de dano para 14 técnicas em 12 modelos}, com IC por
+bootstrap pareado: um desfoque gaussiano de $\sigma\approx0{,}5$ pixel já
+custa 1\pp\ em todos os modelos, e nenhuma dose de nenhuma técnica melhora o
+classificador em 32 px.
+\item \textbf{O Índice de Risco Espectral (IRE)}, um modelo de risco
+interpretável que prevê a mudança de decisão em técnicas não vistas com $R^2$
+de 0,86--0,91, contra 0,24--0,48 do parâmetro nominal e no máximo 0,73 do
+LPIPS em 224 px, com todos os concorrentes sob o mesmo ajuste. A perda de
+coerência de fase sozinha eleva o $R^2$ de 0,23 para 0,85.
+\item \textbf{Uma dose segura com margem conformal}, calibrada com a técnica
+como unidade, que cobriu 13 de 14 técnicas deixadas de fora e as 6 técnicas
+de validação externa (Algoritmo~\ref{alg:dose}).
+\item \textbf{Três achados práticos}: o ganho do aguçamento no Imagenette é um
+artefato do subconjunto de classes; a subamostragem de croma responde pelo
+custo do JPEG de alta qualidade; e desfoque e aguçamento são deslocamento de
+domínio (o ajuste fino volta a $\le1{,}2$\pp\ do original no aguçamento),
+enquanto JPEG forte e mediana destroem informação (até 12,9\pp\ irrecuperáveis).
+\end{enumerate}
+
+%=======================================================================
+\section{Trabalhos Relacionados}
+\label{sec:relacionados}
+%=======================================================================
+
+\textbf{Qualidade de imagem e classificadores.} Desfoque e ruído degradam
+fortemente CNNs pré-treinadas \cite{dodge2016quality}, e o
+ajuste fino com imagens borradas quase elimina a perda \cite{vasiljevic2016blur}.
+O ImageNet-C \cite{hendrycks2019benchmarking} padronizou corrupções em
+severidades definidas pelo parâmetro de cada uma, sem comparabilidade entre
+elas. Esses trabalhos tratam a transformação como \emph{corrupção}; aqui ela é
+uma \emph{intervenção} cuja dose o projetista escolhe. Blau e Michaeli
+\cite{blau2018perception} mostraram que qualidade perceptual e fidelidade são
+objetivos em conflito.
+
+\textbf{Pré-processamento e a tarefa.} Remoção de ruído e compressão foram
+propostas como defesas adversariais \cite{liao2018hgd,dziugaite2016jpeg}, e
+métodos de remoção de ruído recuperam só parte da acurácia perdida para o ruído,
+ao menos com descritores clássicos (LBP e HOG) \cite{paranhos2016noise}. Uma linha
+relacionada treina o pré-processamento junto com a tarefa
+\cite{liu2018denoising,diamond2021dirty}, e a adaptação em tempo de teste
+ajusta o modelo à entrada \cite{schneider2020bn,wang2021tent}. Ambas mudam o
+modelo ou o realce; nós caracterizamos técnicas clássicas fixas diante de
+modelos fixos, o cenário mais comum em produção.
+
+\textbf{Fourier e fase.} Redes se apoiam em regularidades de superfície
+\cite{jo2017surface} e em alta frequência imperceptível \cite{wang2020hfc}; Yin
+\textit{et al.} \cite{yin2019fourier} caracterizaram a sensibilidade a
+perturbações em bases de Fourier e analisaram as corrupções pelo espectro da
+perturbação; a energia da perturbação por banda, derivada dessa análise, é
+nossa linha de base. A sensibilidade depende da direção e da banda
+\cite{tsuzuku2019fourier,ortiz2020hold,saikia2021frequency}. Que a fase carrega
+mais estrutura que a amplitude é clássico \cite{oppenheim1981phase}, e Chen
+\textit{et al.} \cite{chen2021apr} mostraram que CNNs dependem demais da
+amplitude e que recombinar amplitude e fase melhora a robustez. Nosso achado
+de que a perda de coerência de fase é o principal preditor do dano é coerente
+com essa linha, mas a quantifica como preditor calibrado.
+
+\textbf{Métricas de similaridade.} PSNR, SSIM \cite{wang2004ssim} e LPIPS
+\cite{zhang2018lpips} são preditores concorrentes naturais: se uma delas
+previsse o dano, não haveria necessidade de uma fórmula específica.
+
+\textbf{Posicionamento.} A Tabela~\ref{tab:posicionamento} resume a lacuna:
+os estudos de qualidade de imagem medem o dano, mas pelo parâmetro de cada
+corrupção; os estudos espectrais explicam a sensibilidade, mas não preveem o
+dano de uma técnica nova nem oferecem um limite operacional.
+
+\begin{table}[t]
+\centering
+\caption{Posicionamento em relação aos trabalhos mais próximos.
+E: equalização ou aguçamento como intervenção; S: dose medida no sinal;
+P: prevê o dano de técnica não vista; G: dose segura com garantia;
+C: avalia modelos pré-treinados congelados. $\checkmark$: sim;
+$\circ$: parcial; --: não.}
+\label{tab:posicionamento}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Trabalho & E & S & P & G & C \\
+\midrule
+Dodge e Karam \cite{dodge2016quality} & -- & -- & -- & -- & $\checkmark$ \\
+Vasiljevic \textit{et al.} \cite{vasiljevic2016blur} & -- & -- & -- & -- & $\checkmark$ \\
+ImageNet-C \cite{hendrycks2019benchmarking} & $\circ$ & -- & -- & -- & $\checkmark$ \\
+Yin \textit{et al.} \cite{yin2019fourier} & -- & $\checkmark$ & -- & -- & $\circ$ \\
+Chen \textit{et al.} \cite{chen2021apr} & -- & $\circ$ & -- & -- & -- \\
+\midrule
+\textbf{Este trabalho} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=======================================================================
+\section{Metodologia}
+\label{sec:metodo}
+%=======================================================================
+
+A Fig.~\ref{fig:pipeline} resume o fluxo. O desenho é pareado: as mesmas
+imagens passam por todas as condições, e cada condição é avaliada por todos os
+modelos.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{pipeline_artigo.pdf}
+\caption{Fluxo experimental. Cada imagem limpa $x$ recebe uma técnica em uma
+dose (ou um filtro ideal), gerando $y$; mede-se o espectro do par e a decisão
+do classificador congelado. A dose--resposta dá os limiares; o IRE, validado
+deixando técnicas de fora, e a margem conformal dão uma dose segura que
+dispensa executar a rede.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Bases, modelos e técnicas}
+
+A Tabela~\ref{tab:setup} resume bases e modelos. Em 224 px usamos os pesos
+oficiais \texttt{IMAGENET1K\_V1} do \textit{torchvision} para ResNet-18/50
+\cite{he2016resnet}, VGG-16-BN \cite{simonyan2015vgg}, EfficientNet-B0
+\cite{tan2019efficientnet}, ConvNeXt-T \cite{liu2022convnext}, ViT-B/16
+\cite{dosovitskiy2021vit} e Swin-T \cite{liu2021swin}. O Imagenette
+\cite{howard2019imagenette} tem 10 classes do ImageNet
+\cite{russakovsky2015imagenet}, mas a acurácia é medida sobre as 1000 (e, à
+parte, restrita às 10). No CIFAR-10 e no Imagenette, cada uma de três sementes
+sorteia outro subconjunto de imagens. As acurácias de base reproduzem as
+publicadas para cada conjunto de pesos.
+
+\begin{table}[t]
+\centering
+\caption{Bases e modelos (acurácia top-1 original).}
+\label{tab:setup}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}p{0.2\columnwidth}cc>{\raggedright\arraybackslash}p{0.5\columnwidth}@{}}
+\toprule
+Base & Res. & Imagens & Modelos \\
+\midrule
+CIFAR-10 \cite{krizhevsky2009cifar} & 32 & $2000\times3$ &
+ResNet-20/56, VGG-16-BN, MobileNetV2 \cite{sandler2018mobilenetv2},
+RepVGG-A0 \cite{ding2021repvgg} (92--94\%) \\
+\addlinespace
+Imagenette & 224 & $2000\times3$ &
+ResNet-18/50, VGG-16-BN, EffNet-B0, ConvNeXt-T, ViT-B/16, Swin-T (78--91\%) \\
+\addlinespace
+ImageNet-val & 224 & 50\,000 & os mesmos 7 (70--82\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As 14 técnicas (Tabela~\ref{tab:tecnicas}) operam em RGB de 8 bits na
+resolução de entrada do modelo, após o recorte central, de modo que técnica e
+espectro atuem sobre exatamente o que a rede vê. Foram implementadas do zero e
+validadas contra OpenCV, PIL e SciPy em todas as doses (diferença média
+$\le1{,}7$ níveis de cinza, PSNR $\ge37$\,dB). Equalização e CLAHE
+\cite{zuiderveld1994clahe} atuam no canal Y; como o \textit{clip} do CLAHE é
+quantizado em blocos pequenos (em 32 px todo \textit{clip} $<2$ gera a mesma
+imagem), a dose contínua vem da mistura com o original. As doses são mais
+densas perto de zero, onde estão os limiares.
+
+\textbf{Reamostragem.} Super-resolução não é um aprimoramento de imagem limpa:
+partir de uma imagem limpa exige primeiro reduzi-la. Por isso tratamos
+redução por um fator $s$ seguida de reconstrução (bicúbica, ESPCN
+\cite{shi2016espcn} ou FSRCNN \cite{dong2016fsrcnn}) como uma família à parte,
+que mede perda de resolução; a única comparação de aprimoramento que ela
+permite é entre reconstrutores na mesma escala.
+
+\begin{table}[t]
+\centering
+\caption{Técnicas, parâmetro de dose e faixa varrida (número de níveis).}
+\label{tab:tecnicas}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Família & Técnica (dose) & Faixa \\
+\midrule
+\multirow{3}{*}{Equalização} & Global, mistura $\alpha$ & 0,05--1 (9) \\
+ & CLAHE, \textit{clip} & 1--8 (6) \\
+ & CLAHE misturado, $\alpha$ (\textit{clip} 2) & 0,02--1 (9) \\
+\midrule
+\multirow{2}{*}{Aguçamento} & \textit{Unsharp} ($\sigma=1$), \textit{amount} & 0,1--3 (9) \\
+ & Laplaciano $x-c\nabla^2x$, $c$ & 0,05--1,5 (8) \\
+\midrule
+\multirow{4}{*}{Suavização} & Gaussiano, $\sigma$ & 0,25--3 (10) \\
+ & Mediana, $k$ & 3--9 (4) \\
+ & Bilateral, $\sigma_s$ ($\sigma_r=\sigma_s/20$) & 0,5--4 (6) \\
+ & Wiener, $k$ & 3--9 (4) \\
+\midrule
+\multirow{2}{*}{Compressão} & JPEG 4:2:0, qualidade & 100--10 (14) \\
+ & JPEG 4:4:4, qualidade & 100--10 (11) \\
+\midrule
+\multirow{2}{*}{Reamostragem} & Bicúbica, fator $s$ & 1,05--4 (10) \\
+ & ESPCN / FSRCNN, fator $s$ & 2--4 (3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quantificador espectral}
+\label{sec:quantificador}
+
+Para cada par (original $x$, processada $y$), a luminância é centrada,
+janelada (Hann 2D) e transformada por FFT, com a potência normalizada pela
+variância dos pixels. A frequência radial, em ciclos/pixel (comparável entre
+resoluções), é dividida em 16 anéis em $(0;0{,}5]$ mais um de cantos, e em três
+bandas $B$: baixa $(0;0{,}10]$, média $(0{,}10;0{,}25]$ e alta
+$(0{,}25;0{,}707]$. Com $E_b$ a energia no anel $b$ e $E$ a total,
+\begin{equation}
+D_b = \frac{E_b(y-x)}{E(x)}, \qquad
+\rho_B = \frac{\mathrm{Re}\,\langle F_x, F_y\rangle_B}{\sqrt{E_B(x)\,E_B(y)}}.
+\label{eq:quant}
+\end{equation}
+$D_b$ é a energia da perturbação no anel $b$ (a medida de Yin \textit{et al.}
+\cite{yin2019fourier}, relativa à imagem), e $\rho_B$ é a coerência espectral:
+vale 1 quando estrutura e fase são preservadas, ainda que a energia mude. A
+mesma energia é medida nos canais Cb e Cr, resultando em $D^{\mathrm{cor}}_b$.
+Imagens com desvio de luminância $<1/255$, para as quais as medidas relativas
+não são definidas, são excluídas; isso removeu uma única imagem, praticamente
+branca, das 50 mil do ImageNet-val.
+
+\subsection{Limiares dose--resposta}
+
+Para cada modelo, técnica e dose, medimos $\Delta\mathrm{acc}$ e a taxa de
+\textit{flip} (fração de imagens cuja predição muda), com teste exato de
+McNemar \cite{mcnemar1947} e correção de Holm \cite{holm1979}. Do vocabulário
+da toxicologia \cite{crump1984bmd}, o \textbf{BMD} é a menor dose em que
+$\Delta\mathrm{acc}\le-1$\pp\ (interpolada entre doses), e o \textbf{BMDL} é o
+limite inferior do seu IC de 90\% por bootstrap pareado sobre as imagens
+\cite{efron1993bootstrap}. Há \textbf{hormese} quando uma dose baixa tem ganho
+com IC acima de zero e uma dose maior cruza o BMD.
+
+\textbf{O que é ``melhorar''.} Não medimos preferência humana. Definimos a
+\emph{dose do objetivo declarado} como a menor intensidade em que a técnica
+cumpre o que promete: +10\% de nitidez (gradiente de Sobel) no aguçamento,
+$-10\%$ de ruído (estimador de Immerkær) na suavização e +10\% de contraste RMS
+na equalização. A \textbf{janela operacional} é o intervalo [dose do objetivo,
+BMDL]. Como verificação independente, usamos o BRISQUE \cite{mittal2012brisque},
+uma métrica de qualidade perceptual sem referência.
+
+\subsection{Índice de Risco Espectral (IRE)}
+\label{sec:ire}
+
+O IRE trata cada unidade de perturbação em uma banda como uma chance
+independente de mudar a decisão, como em um modelo de risco de Poisson:
+\begin{align}
+\IRE &= \sum_b w_b\,D_b^{\gamma}
++\sum_b c_b\,\big(D^{\mathrm{cor}}_b\big)^{\gamma}
++\sum_B u_B\,(1-\rho_B)^{\gamma}, \label{eq:ire}\\
+\pflip &= 1-e^{-\IRE}, \label{eq:pflip}
+\end{align}
+com $w,c,u\ge0$ (o \emph{perfil de vulnerabilidade espectral} do modelo) e um
+expoente único $\gamma$. São 38 pesos e $\gamma$, estimados por modelo por
+máxima verossimilhança de Bernoulli sobre os \textit{flips} por imagem
+(L-BFGS-B, regularização $\ell_2$ de $10^{-4}$).
+
+\textbf{Por que prever o \textit{flip} e não a acurácia?} O \textit{flip}
+dispensa rótulos e limita a acurácia: uma imagem só passa de certa
+a errada se a predição muda, logo $-\Delta\mathrm{acc}\le\mathrm{flip}$ e,
+\emph{se o IRE não subestimar o flip}, aceitar apenas doses com
+$\bar{p}=\frac1N\sum_i\pflip(x_i,y_i)\le\tau$ limita a queda a $\tau$. Isso
+permite estimar a dose segura medindo só o espectro.
+
+\textbf{Validação e comparação justa.} Todo desempenho é medido por
+\textit{leave-one-technique-out} (LOTO): cada técnica é prevista com parâmetros
+ajustados apenas nas outras 13, de modo que o número de parâmetros só pode
+prejudicar o IRE. Os concorrentes --- parâmetro nominal, PSNR, SSIM, LPIPS,
+energia por banda de Yin \textit{et al.} e a distância cosseno entre as
+\textit{features} penúltimas da rede --- são ajustados de duas formas, sempre
+no mesmo alvo e no mesmo LOTO: (a) regressão \textit{ridge} padronizada e (b)
+\emph{a mesma ligação do IRE}, $1-e^{-\sum_j w_j m_j^\gamma}$, por
+verossimilhança binomial no \textit{flip} por condição, com as métricas
+convertidas em distâncias monótonas ($10^{-\mathrm{PSNR}/10}$,
+$1-\mathrm{SSIM}$). Reportamos, para cada concorrente, o melhor dos dois.
+
+\subsection{Margem conformal para técnicas novas}
+\label{sec:conformal}
+
+Para uma técnica fora do ajuste, o IRE pode subestimar o \textit{flip}.
+Colocamos a margem no orçamento: aceita-se uma dose apenas se
+$\bar{p}\le c\,\tau$, com $c\le1$ calibrado por predição conformal
+\cite{vovk2005conformal,angelopoulos2021gentle} com a \emph{técnica} como
+unidade. Para cada técnica $t$, seja $x^\star_{t,m}$ a dose em que o
+\textit{flip} observado do modelo $m$ cruza $\tau$, e $\bar{p}^{(-t)}_{t,m}$ a
+previsão do IRE ajustado sem $t$. Com o escore do pior modelo,
+\begin{equation}
+s_t=\max_m \frac{\tau}{\bar{p}^{(-t)}_{t,m}(x^\star_{t,m})},\qquad
+c=1/\hat{q}_{1-\alpha},
+\label{eq:conformal}
+\end{equation}
+em que $\hat{q}_{1-\alpha}$ é o $\lceil(n+1)(1-\alpha)\rceil$-ésimo menor dos
+$n$ escores. Se as técnicas forem trocáveis e $\bar{p}$ crescer com a dose,
+uma técnica nova é segura em todos os modelos com probabilidade $\ge1-\alpha$.
+O Algoritmo~\ref{alg:dose} resume o uso.
+
+\textbf{Por que a técnica como unidade?} Os modelos erram juntos numa mesma
+técnica: calibrar sobre pares modelo$\times$técnica como se fossem
+independentes reduz a cobertura por técnica para 71--79\% com $\alpha=0{,}1$.
+O custo é um $n$ pequeno ($n=14$, ou 20 com a validação externa), o que limita
+o menor $\alpha$ atingível a $1/(n+1)$ e a precisão com que a cobertura pode
+ser medida (Seção~\ref{sec:resultados}).
+
+\begin{algorithm}[t]
+\caption{Dose segura sem executar o classificador}
+\label{alg:dose}
+\begin{algorithmic}[1]
+\REQUIRE técnica $T$; doses $d_1<\dots<d_K$; imagens $x_1,\dots,x_N$;
+parâmetros do IRE $(w,c,u,\gamma)$; orçamento $\tau$; fator conformal $c$
+\ENSURE maior dose $d^\star$ com \textit{flip} previsto $\le c\,\tau$
+\STATE $d^\star \gets$ nenhuma
+\FOR{$k=1$ \TO $K$}
+  \FOR{$i=1$ \TO $N$}
+    \STATE $y_i \gets T_{d_k}(x_i)$; medir $D_b$, $D^{\mathrm{cor}}_b$, $\rho_B$ (Eq.~\ref{eq:quant})
+  \ENDFOR
+  \STATE $\bar{p} \gets \frac1N\sum_i \big(1-e^{-\IRE(x_i,y_i)}\big)$ (Eqs.~\ref{eq:ire}--\ref{eq:pflip})
+  \IF{$\bar{p} > c\,\tau$}
+    \STATE \textbf{interrompa}
+  \ENDIF
+  \STATE $d^\star \gets d_k$
+\ENDFOR
+\RETURN $d^\star$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Deslocamento de domínio $\times$ informação perdida}
+
+Em nove condições fortes, comparamos o modelo congelado, a re-estimação apenas
+das estatísticas de \textit{BatchNorm} \cite{schneider2020bn} e o ajuste fino
+completo por 3 épocas (SGD, taxa $10^{-3}$), tendo como controle o mesmo ajuste
+nas imagens originais. O que o ajuste fino recupera é deslocamento de domínio;
+o que sobra é informação perdida.
+
+%=======================================================================
+\section{Resultados}
+\label{sec:resultados}
+%=======================================================================
+
+\subsection{Toda técnica tem um limiar, e ele chega cedo (Q1)}
+
+Todas as 14 técnicas degradam a acurácia de forma monotônica a partir de alguma
+dose, inclusive as que apenas adicionam alta frequência (aguçamento) ou
+redistribuem intensidades (equalização) --- Fig.~\ref{fig:dose}. A resolução
+muda a escala do dano (um gaussiano com $\sigma=1$ custa 55\pp\ em 32 px e
+cerca de 6\pp\ em 224 px), mas não o seu início: o BMD do gaussiano fica em
+$\sigma\approx0{,}4$--$0{,}7$ pixel nos 12 modelos e nas três bases
+(Tabela~\ref{tab:bmd}). Mediana e Wiener não têm dose fraca: o menor passo,
+$k=3$, já ultrapassa 1\pp\ Em 224 px, os limiares de aguçamento, equalização e
+JPEG são bem mais altos que em 32 px, e há janela operacional no ImageNet-val
+para \textit{unsharp}, laplaciano, equalização global, Wiener e gaussiano leve
+em todos os 7 modelos.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{curvas_dose.png}
+\caption{Curvas dose--resposta. Linha: média dos modelos de cada base (5 / 7 /
+7); faixa: do pior ao melhor modelo. Em 32 px (azul) o dano começa cedo e
+cresce rápido; em 224 px os limiares são maiores, exceto na suavização, cujo
+início é quase o mesmo em pixels.}
+\label{fig:dose}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{BMD de 1\pp\ (faixa entre modelos; CIFAR-10 e Imagenette: média de
+3 sementes). ``$\le3$'': o menor passo já ultrapassa o limiar.}
+\label{tab:bmd}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Técnica (dose) & CIFAR-10 & Imagenette & ImageNet-val \\
+\midrule
+\textit{Unsharp} (\textit{amount}) & 0,49--0,73 & 1,54--2,72$^{a}$ & 0,68--2,10 \\
+Laplaciano ($c$) & 0,11--0,14 & 0,50--1,45$^{a}$ & 0,16--0,66 \\
+Equalização ($\alpha$) & 0,26--0,38 & 0,30--0,90 & 0,34--0,66 \\
+CLAHE misturado ($\alpha$) & 0,52--0,79 & 0,42--0,95$^{a}$ & 0,46--0,97 \\
+Gaussiano ($\sigma$) & \textbf{0,46--0,50} & \textbf{0,38--0,69} & \textbf{0,51--0,64} \\
+Bilateral ($\sigma_s$) & 1,02--1,24 & 0,83--2,12 & 0,73--1,49 \\
+Mediana, Wiener ($k$) & $\le3$ & $\le3^{b}$ & $\le3$ \\
+JPEG 4:2:0 (qualidade) & 97,5--99,7 & 85--100 & 88--97 \\
+JPEG 4:4:4 (qualidade) & 93--95 & 68--86 & 67--92 \\
+Bicúbica ($s$) & 1,01--1,02 & 1,02--1,31 & 1,05--1,19 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize $^{a}$O ConvNeXt-T não cruza o limiar na
+faixa testada. $^{b}$Exceto Wiener no ConvNeXt-T ($k\approx3{,}4$).}
+\end{table}
+
+\textbf{A melhora visual e o classificador.} Pela métrica perceptual
+independente, a conclusão depende da resolução. Em 32 px, o BRISQUE só melhora
+depois que o classificador já perdeu 1\pp, ou exatamente no limiar: não há dose
+de aprimoramento gratuita. Em 224 px, o aguçamento melhora o BRISQUE já nas
+primeiras doses (\textit{amount} $\approx0{,}08$, contra BMD de 1,5--2,7 no
+Imagenette); no ImageNet-val, \textit{unsharp} 0,3 melhora o BRISQUE em 16\%
+custando 0,1\pp\ Ou seja, em alta resolução existe uma faixa de aguçamento
+neutra para a rede; a suavização, em contrapartida, piora as duas coisas.
+
+\textbf{Reamostragem.} Em 32 px, reduzir e reconstruir custa 33--47\pp\ já em
+$\times2$; na mesma escala, a reconstrução aprendida recupera 3--11\pp\ sobre a
+bicúbica (FSRCNN $>$ ESPCN $>$ bicúbica). Em 224 px essa vantagem desaparece
+($\pm2$\pp, com sinal misto).
+
+\subsection{O ganho do aguçamento é um artefato do subconjunto}
+\label{sec:hormese}
+
+No CIFAR-10, nenhuma das 70 combinações modelo$\times$técnica teve ganho
+significativo em nenhuma semente. No Imagenette, o laplaciano leve melhora os
+7 modelos com IC acima de zero (até +2,7\pp\ na ResNet-50), e o \textit{unsharp}
+leve, 3 deles. O CLAHE, apontado na literatura como candidato a ganho
+\cite{hendrycks2019benchmarking}, só piorou.
+
+Como o Imagenette tem 10 classes mas é avaliado sobre 1000, testamos se o
+ganho vem de melhor discriminação ou apenas de predições que deixam de cair em
+classes vizinhas fora do subconjunto. A Tabela~\ref{tab:hormese} responde:
+\textbf{100\% do ganho vem de imagens cuja predição original estava fora das
+10 classes} (a fração de predições fora do subconjunto cai, por exemplo, de
+15,6\% para 12,8\% na ResNet-50). Restrita às 10 classes, a variação é nula ou
+negativa em todos os modelos. Nas 500 imagens das mesmas 10 classes no
+ImageNet-val, a mesma dose não produz ganho significativo em nenhum modelo
+($p\ge0{,}12$), e no ImageNet-val completo custa 0,15--1,45\pp\ em 6 dos 7
+modelos (o Swin-T, único com ganho em alguma dose, chega a +0,3\pp). O
+aguçamento leve não ensina a rede a discriminar melhor; ele desloca massa de
+probabilidade entre classes vizinhas, o que só parece ganho quando as
+concorrentes estão fora da avaliação.
+
+\begin{table}[t]
+\centering
+\caption{Laplaciano $c=0{,}2$: $\Delta\mathrm{acc}$ (p.p.) no Imagenette
+(média de 3 sementes) em 1000 classes, restrito às 10 classes e a parte vinda
+de predições originalmente fora das 10; e no ImageNet-val, nas imagens das
+mesmas 10 classes e em todas.}
+\label{tab:hormese}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Imagenette} & \multicolumn{2}{c}{ImageNet-val} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Modelo & 1000 cl. & 10 cl. & via fora & 10 cl. & todas \\
+\midrule
+ResNet-18 & +1,22 & $-0{,}13$ & +1,22 & 0,00 & $-1{,}22$ \\
+ResNet-50 & +2,73 & $-0{,}13$ & +2,73 & $-1{,}00$ & $-1{,}45$ \\
+VGG-16-BN & +1,78 & $-0{,}20$ & +1,78 & +0,40 & $-1{,}16$ \\
+EffNet-B0 & +0,87 & $-0{,}03$ & +0,87 & $-0{,}20$ & $-0{,}15$ \\
+ConvNeXt-T & +1,30 & $-0{,}03$ & +1,30 & +1,00 & $-0{,}72$ \\
+ViT-B/16 & +0,68 & +0,05 & +0,68 & +0,20 & $-0{,}47$ \\
+Swin-T & +0,97 & $-0{,}05$ & +0,97 & +1,40 & +0,07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A banda crítica muda com resolução e arquitetura}
+
+O oráculo (Fig.~\ref{fig:bandas}) mostra por que transformers resistem melhor
+à suavização. Em 32 px, remover qualquer anel custa 4--7\pp, com pico na
+média-alta frequência. Em 224 px quase toda a informação útil está abaixo de 0,1
+ciclo/pixel: no ImageNet-val, remover o anel mais baixo custa de 30\pp\
+(ConvNeXt-T) a 64\pp\ (ViT-B/16), enquanto a faixa crítica das ResNets em 32 px
+custa no máximo 2\pp\ Como o ViT depende quase só da banda que as técnicas
+preservam, ele é o mais robusto em média no ImageNet-val (queda média de
+3,0\pp\ sobre todas as doses das 11 técnicas não-reamostragem, contra 4,2 da
+ConvNeXt-T, 5,4--5,5 das ResNets e 6,3 da VGG-16-BN) e perde até $2\times$ menos
+que as CNNs ao remover frequência --- mas não ao adicioná-la: no aguçamento
+forte, não é o mais robusto.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{bandas_criticas.png}
+\caption{Oráculo espectral: variação de acurácia ao remover, com um filtro
+ideal, um anel de frequência por vez. Em 32 px o dano é pequeno e espalhado;
+em 224 px concentra-se na banda mais baixa, da qual o ViT-B/16 depende quase
+exclusivamente.}
+\label{fig:bandas}
+\end{figure*}
+
+\subsection{O espectro prevê o dano; o parâmetro nominal não (Q2)}
+
+A Tabela~\ref{tab:preditores} compara os preditores no mesmo alvo e protocolo,
+com cada concorrente no melhor de seus dois ajustes. \textbf{A forma como a
+literatura reporta a dose não prevê o dano}: o parâmetro nominal explica
+24--48\% da variância do \textit{flip} entre técnicas, e o PSNR, no máximo 14\%.
+\textbf{Entre os preditores que olham só a imagem, o IRE é o melhor em 224
+px} (0,86 e 0,91, contra 0,73 e 0,67 do LPIPS); em 32 px o LPIPS fica 0,04 à
+frente. Dar aos concorrentes a mesma ligação do IRE muda pouco: o LPIPS e a
+energia por banda pioram, e o maior ganho, do SSIM no ImageNet-val (0,47
+$\to$ 0,55), não altera a ordem. Por modelo, o IRE vai de
+0,78 a 0,95 (Spearman 0,92--0,98). A distância entre \textit{features} é o
+teto (0,95--0,99), com as limitações discutidas na Introdução.
+
+\begin{table}[t]
+\centering
+\caption{$R^2$ LOTO do \textit{flip} por condição (média dos modelos; desvio
+entre sementes $\le0{,}04$). Concorrentes: melhor entre \textit{ridge} e a
+mesma ligação do IRE. $^{*}$Requer executar a rede.}
+\label{tab:preditores}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Preditor & CIFAR-10 & Imagenette & ImageNet-val \\
+\midrule
+Distância entre \textit{features}$^{*}$ & 0,99 & 0,95 & 0,98 \\
+\midrule
+\textbf{IRE (este trabalho)} & 0,86 & \textbf{0,86} & \textbf{0,91} \\
+LPIPS \cite{zhang2018lpips} & \textbf{0,90} & 0,73 & 0,67 \\
+SSIM \cite{wang2004ssim} & 0,59 & 0,58 & 0,55 \\
+Energia por banda \cite{yin2019fourier} & 0,49 & 0,61 & 0,42 \\
+Parâmetro nominal & 0,24 & 0,44 & 0,48 \\
+PSNR & 0,08 & 0,14 & 0,12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{A coerência de fase é o que faz a previsão funcionar.} Na ablação
+(CIFAR-10, ResNet-20, LOTO), a energia de luminância sozinha dá $R^2=0{,}13$,
+o expoente $\gamma$ leva a 0,23, a perda de coerência a \textbf{0,85} e a cor a
+0,87 --- corrigindo o JPEG, cuja razão previsto/observado passa de 0,15 para
+$\approx1$. No \textit{ridge}, a coerência acrescenta 0,09--0,32 de $R^2$ nas
+três bases. O que muda a decisão não é quanta energia saiu de uma banda, mas o
+quanto a estrutura naquela banda deixou de coincidir com a original ---
+o que estende ao pré-processamento a importância da fase
+\cite{oppenheim1981phase,chen2021apr}. A Fig.~\ref{fig:ire} mostra a
+concordância em todas as condições.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{ire_dispersao.png}
+\caption{\textit{Flip} previsto pelo IRE $\times$ observado; cada ponto é uma
+combinação técnica$\times$dose$\times$modelo, prevista sem a técnica no
+ajuste.}
+\label{fig:ire}
+\end{figure}
+
+\textbf{De onde vem o risco.} Como a Eq.~\eqref{eq:ire} é aditiva, o risco se
+decompõe (Fig.~\ref{fig:decomp}). A perda de estrutura domina em todas as
+técnicas (59--89\% no ImageNet-val). No aguçamento, a energia de luminância
+responde por 31--41\% do risco em CIFAR-10 e Imagenette. No JPEG 4:2:0, a
+parcela da cor cresce com a resolução (9\%, 18\% e 33\%), e isso se confirma
+diretamente: na qualidade 100, o JPEG com subamostragem de croma já custa
+0,1--0,6\pp\ nos 7 modelos do ImageNet-val, enquanto o 4:4:4 custa
+$\approx0$. Desligar a subamostragem é uma intervenção gratuita.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{ire_decomposicao.png}
+\caption{Decomposição do risco previsto pelo IRE (\% do IRE médio da técnica,
+média dos modelos): perda de estrutura/fase (azul), energia de luminância
+(laranja) e de cor (verde).}
+\label{fig:decomp}
+\end{figure*}
+
+\textbf{Onde o IRE erra.} Dois padrões se repetem nas 20 técnicas: o IRE
+superestima mudanças tonais globais (equalização, $1{,}7$--$2{,}3\times$; gama e
+alongamento de contraste, $1{,}3$--$1{,}8\times$) e subestima a suavização que
+preserva bordas (bilateral e Perona--Malik \cite{perona1990diffusion},
+$\approx0{,}7\times$ em 224 px). O primeiro erro é conservador; o segundo é o
+que a margem conformal precisa cobrir.
+
+\subsection{Transferência e dose segura}
+
+\textbf{Entre modelos}, a \emph{ordem} das condições transfere (Spearman
+0,89--0,97), mas a escala, não: com pesos ajustados em outros modelos, o $R^2$ é
+0,85 em 32 px, mas 0,63 e 0,74 em 224 px, porque o ViT é superestimado e as
+redes mais frágeis, subestimadas. Um único fator de escala, medido só no
+desfoque gaussiano do modelo-alvo, eleva esses valores para 0,70 e 0,84 (no
+ViT, de 0,35 para 0,91).
+
+\textbf{Dose segura.} A Tabela~\ref{tab:conformal} mostra a cobertura da regra
+$\bar{p}\le c\,\tau$ ($\tau=1\%$), medida deixando cada técnica fora da
+calibração. Sem margem, uma técnica nova fica segura em todos os modelos em
+apenas 36--57\% dos casos. Com $\alpha=0{,}1$, a cobertura é de 13 das 14
+técnicas nas três bases e de todas as 6 técnicas externas --- filtro da média,
+Perona--Malik, gama, alongamento de contraste, WebP e reamostragem por fator,
+escolhidas depois da rodada principal --- nas quais o IRE das 14 originais
+atinge $R^2$ de 0,97, 0,81 e 0,82.
+
+\begin{table}[t]
+\centering
+\caption{Dose segura para técnica nova ($\tau=1\%$): técnicas seguras em
+\emph{todos} os modelos, fora da calibração, e fração da dose realmente segura
+que a regra recomenda (mediana). IC de Clopper--Pearson.}
+\label{tab:conformal}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & CIFAR-10 & Imagenette & ImageNet-val \\
+\midrule
+Sem margem ($c=1$) & 38\% & 36\% & 57\% \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{14 técnicas, $\alpha=0{,}1$}} \\
+\quad cobertas$^{a}$ & 13/14 & 13/14 & 13/14 \\
+\quad fator $c$ & 0,18 & 0,37 & 0,55 \\
+\quad dose recom./segura & 29\% & 43\% & 54\% \\
+\quad externas cobertas$^{b}$ & 6/6 & 6/6 & 6/6 \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{14 técnicas, $\alpha=0{,}2$}} \\
+\quad cobertas$^{a}$ & 12/14 & 12/14 & 12/14 \\
+\quad dose recom./segura & 44\% & 66\% & 80\% \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{20 técnicas, $\alpha=0{,}1$}} \\
+\quad cobertas$^{a}$ & 18/20 & 18/20 & 18/20 \\
+\quad fator $c$ & 0,23 & 0,57 & 0,65 \\
+\quad dose recom./segura & 42\% & 48\% & 37\% \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\parbox{\columnwidth}{\scriptsize $^{a}$IC 95\%: 13/14 em [66; 100]\%, 12/14
+em [57; 98]\%, 18/20 em [68; 99]\%. $^{b}$IC 95\%: [54; 100]\%.}
+\end{table}
+
+\textbf{Incerteza e custo da margem.} Com 14 técnicas, a cobertura é medida com
+pouca resolução: 13 de 14 tem IC de 95\% de 66\% a 100\%. Os dados são
+compatíveis com a garantia nominal, mas não a estreitam; a tabela agrega a
+evidência das 6 técnicas externas (6/6 nas três bases, IC [54; 100]\%) e das
+20 técnicas em conjunto (18/20). A garantia supõe técnicas trocáveis --- uma
+hipótese forte para famílias tão distintas, que a validação externa testa, mas
+não prova. O preço da garantia é dose: com $\alpha=0{,}1$ a regra recomenda
+29--54\% da dose realmente segura; relaxar para $\alpha=0{,}2$ eleva esse valor
+para 44--80\% ao custo de uma técnica a mais descoberta. A dose conservadora é
+o preço de não executar a rede. O fator transfere entre bases de mesma resolução (o do
+Imagenette cobre as 14 técnicas no ImageNet-val), mas não entre resoluções (o
+do ImageNet-val cobre 57\% no CIFAR-10).
+
+\subsection{Deslocamento de domínio ou informação perdida? (Q3)}
+
+A Tabela~\ref{tab:e4} separa as duas causas. \textbf{Aguçamento e desfoque
+leve são deslocamento de domínio}: re-treinado, o modelo volta a $\le1{,}2$\pp\
+do original no aguçamento, e no gaussiano $\sigma=1$ em 32 px apenas
+re-estimar o \textit{BatchNorm}, sem tocar em nenhum peso, leva a acurácia de
+39,3\% a 85,1\%. \textbf{JPEG forte, mediana e Wiener destroem informação}:
+mesmo re-treinando, ficam 6,5--12,9\pp\ abaixo em 32 px. No JPEG, o
+\textit{BatchNorm} não recupera nada e o ajuste fino recupera cerca de metade,
+sinal de um deslocamento que estatísticas de primeira e segunda ordem não
+alcançam. O padrão se repete em 224 px.
+
+\begin{table}[t]
+\centering
+\caption{Acurácia (\%) sob adaptação crescente (média de 5 modelos no
+CIFAR-10 e 7 no Imagenette, 3 sementes; desvio $\le1{,}3$\pp). Original:
+93,8\% e 99,6\% (Imagenette, 10 classes).}
+\label{tab:e4}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condição & Congel. & Só BN & Aj. fino & Falta (p.p.) \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{CIFAR-10 (32 px)}} \\
+\textit{Unsharp} 1,0 & 91,6 & 90,3 & 93,0 & 0,9 \\
+Laplaciano 0,5 & 85,4 & 89,5 & 92,7 & 1,2 \\
+Gaussiano $\sigma=1$ & 39,3 & 85,1 & 89,5 & 4,4 \\
+Mediana $k=3$ & 80,8 & 83,4 & 87,4 & 6,5 \\
+Wiener $k=5$ & 73,5 & 83,1 & 87,2 & 6,7 \\
+JPEG $q=30$ & 68,5 & 67,8 & 80,9 & \textbf{12,9} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Imagenette (224 px)}} \\
+\textit{Unsharp} 3,0 & 99,2 & 98,9 & 99,3 & 0,4 \\
+JPEG $q=10$ & 95,7 & 93,3 & 97,5 & 2,2 \\
+Mediana $k=9$ & 90,4 & 94,1 & 96,7 & 3,0 \\
+Gaussiano $\sigma=3$ & 89,2 & 89,4 & 95,8 & 3,8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=======================================================================
+\section{Discussão e Limitações}
+\label{sec:discussao}
+%=======================================================================
+
+\textbf{Implicações.} (i) Em imagens limpas, não pré-processar sem evidência
+específica: o maior ganho observado era um artefato de avaliação, e o único
+ganho real no ImageNet completo foi de +0,3\pp\ em um modelo. (ii) Se uma técnica for
+necessária por outra razão (visualização, armazenamento), usar a dose abaixo
+do BMDL ou, para uma técnica nova, a dose do IRE com margem. (iii) No JPEG,
+desligar a subamostragem de croma antes de reduzir a qualidade. (iv) Se o
+pré-processamento for forte e inevitável, re-treinar: no desfoque e no
+aguçamento a perda é recuperável; no JPEG forte e na mediana, não.
+
+\textbf{Limitações.} (a) ``Melhorar'' é operacionalizado pelo objetivo
+declarado de cada técnica e pelo BRISQUE, não por julgamento humano; um estudo
+de escolha forçada entre pares está preparado, mas não coletado. (b) A
+garantia conformal depende da trocabilidade entre técnicas e é medida com
+$n=14$ a 20. (c) O ImageNet-val foi avaliado uma vez (sem sementes), embora com
+50 mil imagens os IC sejam estreitos. (d) Os filtros ideais revelam as bandas
+que importam, mas não calibram o IRE em 224 px: por unidade de energia, um
+filtro de banda prejudica $1{,}6$--$1{,}8\times$ mais que uma técnica real com o
+mesmo espectro global. Testamos e refutamos sete explicações (corte abrupto,
+regime de dose, aditividade entre anéis e coerência por anel, entre outras);
+a hipótese remanescente é que descritores globais não capturam \emph{onde} na
+imagem a perturbação ocorre. (e) Os resultados valem para imagens limpas; em
+entradas realmente degradadas, o pré-processamento pode ajudar.
+
+%=======================================================================
+\section{Conclusão}
+\label{sec:conclusao}
+%=======================================================================
+
+A dose de um pré-processamento deve ser medida no sinal, e não no parâmetro do
+algoritmo. Testando, dose a dose, se técnicas clássicas que tornam a imagem
+mais limpa, nítida ou contrastada também a melhoram para classificadores
+profundos, a resposta foi majoritariamente negativa: em 32 px nenhuma dose
+ajuda, e o ganho aparente em 224 px vem de deslocar predições entre classes
+vizinhas fora do conjunto avaliado. Todas as técnicas têm um limiar,
+frequentemente precoce --- um desfoque de $\sigma\approx0{,}5$ pixel já custa um
+ponto em todos os 12 modelos ---, que o parâmetro da técnica e o PSNR não
+preveem, mas o espectro da perturbação sim, sobretudo a perda de coerência de
+fase. O Índice de Risco Espectral transforma essa medida em uma previsão do
+dano de técnicas não vistas ($R^2$ de 0,86--0,91), superior à das métricas de
+imagem existentes em 224 px, e, com uma margem conformal, em uma dose segura
+obtida sem executar a rede (Algoritmo~\ref{alg:dose}).
+Como trabalhos futuros, destacamos descritores espectrais locais, para
+aproximar filtros ideais e técnicas reais, o domínio médico, onde o
+pré-processamento é rotina, e a coleta do estudo perceptual com pessoas.
+
+\section*{Disponibilidade}
+
+Código, configurações, tabelas agregadas e scripts para reproduzir todas as
+figuras e tabelas: \url{https://github.com/beatrizalmeidaf/pdi}.
+
+%=======================================================================
+\begin{thebibliography}{00}
+
+\bibitem{wang2020hfc} H. Wang, X. Wu, Z. Huang, and E. P. Xing,
+``High-frequency component helps explain the generalization of convolutional
+neural networks,'' in Proc. IEEE/CVF Conf. Computer Vision and Pattern
+Recognition (CVPR), 2020, pp. 8684--8694.
+
+\bibitem{geirhos2019texture} R. Geirhos, P. Rubisch, C. Michaelis, M. Bethge,
+F. A. Wichmann, and W. Brendel, ``ImageNet-trained CNNs are biased towards
+texture; increasing shape bias improves accuracy and robustness,'' in Proc.
+Int. Conf. Learning Representations (ICLR), 2019.
+
+\bibitem{ilyas2019features} A. Ilyas, S. Santurkar, D. Tsipras, L. Engstrom,
+B. Tran, and A. Madry, ``Adversarial examples are not bugs, they are
+features,'' in Advances in Neural Information Processing Systems (NeurIPS),
+2019.
+
+\bibitem{yin2019fourier} D. Yin, R. Gontijo Lopes, J. Shlens, E. D. Cubuk,
+and J. Gilmer, ``A Fourier perspective on model robustness in computer
+vision,'' in Advances in Neural Information Processing Systems (NeurIPS),
+2019.
+
+\bibitem{dodge2016quality} S. Dodge and L. Karam, ``Understanding how image
+quality affects deep neural networks,'' in Proc. 8th Int. Conf. Quality of
+Multimedia Experience (QoMEX), 2016, pp. 1--6.
+
+\bibitem{vasiljevic2016blur} I. Vasiljevic, A. Chakrabarti, and G.
+Shakhnarovich, ``Examining the impact of blur on recognition by convolutional
+networks,'' arXiv preprint arXiv:1611.05760, 2016.
+
+\bibitem{hendrycks2019benchmarking} D. Hendrycks and T. Dietterich,
+``Benchmarking neural network robustness to common corruptions and
+perturbations,'' in Proc. Int. Conf. Learning Representations (ICLR), 2019.
+
+\bibitem{blau2018perception} Y. Blau and T. Michaeli, ``The
+perception-distortion tradeoff,'' in Proc. IEEE Conf. Computer Vision and
+Pattern Recognition (CVPR), 2018, pp. 6228--6237.
+
+\bibitem{liao2018hgd} F. Liao, M. Liang, Y. Dong, T. Pang, X. Hu, and J. Zhu,
+``Defense against adversarial attacks using high-level representation guided
+denoiser,'' in Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition
+(CVPR), 2018, pp. 1778--1787.
+
+\bibitem{dziugaite2016jpeg} G. K. Dziugaite, Z. Ghahramani, and D. M. Roy,
+``A study of the effect of JPG compression on adversarial images,'' arXiv
+preprint arXiv:1608.00853, 2016.
+
+\bibitem{paranhos2016noise} G. B. Paranhos da Costa, W. A. Contato, T. S.
+Nazare, J. E. S. Batista Neto, and M. Ponti, ``An empirical study on the
+effects of different types of noise in image classification tasks,'' arXiv
+preprint arXiv:1609.02781, 2016.
+
+\bibitem{liu2018denoising} D. Liu, B. Wen, X. Liu, Z. Wang, and T. S. Huang,
+``When image denoising meets high-level vision tasks: A deep learning
+approach,'' in Proc. Int. Joint Conf. Artificial Intelligence (IJCAI), 2018,
+pp. 842--848.
+
+\bibitem{diamond2021dirty} S. Diamond, V. Sitzmann, F. Julca-Aguilar, S.
+Boyd, G. Wetzstein, and F. Heide, ``Dirty pixels: Towards end-to-end image
+processing and perception,'' ACM Trans. Graphics, vol. 40, no. 3, 2021.
+
+\bibitem{schneider2020bn} S. Schneider, E. Rusak, L. Eck, O. Bringmann, W.
+Brendel, and M. Bethge, ``Improving robustness against common corruptions by
+covariate shift adaptation,'' in Advances in Neural Information Processing
+Systems (NeurIPS), 2020.
+
+\bibitem{wang2021tent} D. Wang, E. Shelhamer, S. Liu, B. Olshausen, and T.
+Darrell, ``Tent: Fully test-time adaptation by entropy minimization,'' in
+Proc. Int. Conf. Learning Representations (ICLR), 2021.
+
+\bibitem{jo2017surface} J. Jo and Y. Bengio, ``Measuring the tendency of CNNs
+to learn surface statistical regularities,'' arXiv preprint arXiv:1711.11561,
+2017.
+
+\bibitem{tsuzuku2019fourier} Y. Tsuzuku and I. Sato, ``On the structural
+sensitivity of deep convolutional networks to the directions of Fourier basis
+functions,'' in Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition
+(CVPR), 2019, pp. 51--60.
+
+\bibitem{ortiz2020hold} G. Ortiz-Jiménez, A. Modas, S.-M. Moosavi-Dezfooli,
+and P. Frossard, ``Hold me tight! Influence of discriminative features on deep
+network boundaries,'' in Advances in Neural Information Processing Systems
+(NeurIPS), 2020.
+
+\bibitem{saikia2021frequency} T. Saikia, C. Schmid, and T. Brox, ``Improving
+robustness against common corruptions with frequency biased models,'' in
+Proc. IEEE/CVF Int. Conf. Computer Vision (ICCV), 2021, pp. 10211--10220.
+
+\bibitem{oppenheim1981phase} A. V. Oppenheim and J. S. Lim, ``The importance
+of phase in signals,'' Proc. IEEE, vol. 69, no. 5, pp. 529--541, 1981.
+
+\bibitem{chen2021apr} G. Chen, P. Peng, L. Ma, J. Li, L. Du, and Y. Tian,
+``Amplitude-phase recombination: Rethinking robustness of convolutional neural
+networks in frequency domain,'' in Proc. IEEE/CVF Int. Conf. Computer Vision
+(ICCV), 2021, pp. 458--467.
+
+\bibitem{wang2004ssim} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P.
+Simoncelli, ``Image quality assessment: From error visibility to structural
+similarity,'' IEEE Trans. Image Processing, vol. 13, no. 4, pp. 600--612,
+2004.
+
+\bibitem{zhang2018lpips} R. Zhang, P. Isola, A. A. Efros, E. Shechtman, and
+O. Wang, ``The unreasonable effectiveness of deep features as a perceptual
+metric,'' in Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR),
+2018, pp. 586--595.
+
+\bibitem{he2016resnet} K. He, X. Zhang, S. Ren, and J. Sun, ``Deep residual
+learning for image recognition,'' in Proc. IEEE Conf. Computer Vision and
+Pattern Recognition (CVPR), 2016, pp. 770--778.
+
+\bibitem{simonyan2015vgg} K. Simonyan and A. Zisserman, ``Very deep
+convolutional networks for large-scale image recognition,'' in Proc. Int.
+Conf. Learning Representations (ICLR), 2015.
+
+\bibitem{tan2019efficientnet} M. Tan and Q. V. Le, ``EfficientNet: Rethinking
+model scaling for convolutional neural networks,'' in Proc. Int. Conf.
+Machine Learning (ICML), 2019, pp. 6105--6114.
+
+\bibitem{liu2022convnext} Z. Liu, H. Mao, C.-Y. Wu, C. Feichtenhofer, T.
+Darrell, and S. Xie, ``A ConvNet for the 2020s,'' in Proc. IEEE/CVF Conf.
+Computer Vision and Pattern Recognition (CVPR), 2022, pp. 11976--11986.
+
+\bibitem{dosovitskiy2021vit} A. Dosovitskiy \textit{et al.}, ``An image is
+worth 16x16 words: Transformers for image recognition at scale,'' in Proc.
+Int. Conf. Learning Representations (ICLR), 2021.
+
+\bibitem{liu2021swin} Z. Liu \textit{et al.}, ``Swin Transformer:
+Hierarchical vision transformer using shifted windows,'' in Proc. IEEE/CVF
+Int. Conf. Computer Vision (ICCV), 2021, pp. 10012--10022.
+
+\bibitem{howard2019imagenette} J. Howard, ``Imagenette: A smaller subset of
+10 easily classified classes from ImageNet,'' 2019. [Online]. Available:
+\url{https://github.com/fastai/imagenette}
+
+\bibitem{russakovsky2015imagenet} O. Russakovsky \textit{et al.}, ``ImageNet
+large scale visual recognition challenge,'' Int. J. Computer Vision, vol.
+115, no. 3, pp. 211--252, 2015.
+
+\bibitem{krizhevsky2009cifar} A. Krizhevsky, ``Learning multiple layers of
+features from tiny images,'' Tech. Rep., University of Toronto, 2009.
+
+\bibitem{sandler2018mobilenetv2} M. Sandler, A. Howard, M. Zhu, A.
+Zhmoginov, and L.-C. Chen, ``MobileNetV2: Inverted residuals and linear
+bottlenecks,'' in Proc. IEEE Conf. Computer Vision and Pattern Recognition
+(CVPR), 2018, pp. 4510--4520.
+
+\bibitem{ding2021repvgg} X. Ding, X. Zhang, N. Ma, J. Han, G. Ding, and J.
+Sun, ``RepVGG: Making VGG-style ConvNets great again,'' in Proc. IEEE/CVF
+Conf. Computer Vision and Pattern Recognition (CVPR), 2021, pp.
+13733--13742.
+
+\bibitem{zuiderveld1994clahe} K. Zuiderveld, ``Contrast limited adaptive
+histogram equalization,'' in Graphics Gems IV, P. S. Heckbert, Ed. Academic
+Press, 1994, pp. 474--485.
+
+\bibitem{shi2016espcn} W. Shi \textit{et al.}, ``Real-time single image and
+video super-resolution using an efficient sub-pixel convolutional neural
+network,'' in Proc. IEEE Conf. Computer Vision and Pattern Recognition
+(CVPR), 2016, pp. 1874--1883.
+
+\bibitem{dong2016fsrcnn} C. Dong, C. C. Loy, and X. Tang, ``Accelerating the
+super-resolution convolutional neural network,'' in Proc. European Conf.
+Computer Vision (ECCV), 2016, pp. 391--407.
+
+\bibitem{mcnemar1947} Q. McNemar, ``Note on the sampling error of the
+difference between correlated proportions or percentages,'' Psychometrika,
+vol. 12, no. 2, pp. 153--157, 1947.
+
+\bibitem{holm1979} S. Holm, ``A simple sequentially rejective multiple test
+procedure,'' Scandinavian J. Statistics, vol. 6, no. 2, pp. 65--70, 1979.
+
+\bibitem{crump1984bmd} K. S. Crump, ``A new method for determining allowable
+daily intakes,'' Fundamental and Applied Toxicology, vol. 4, no. 5, pp.
+854--871, 1984.
+
+\bibitem{efron1993bootstrap} B. Efron and R. J. Tibshirani, \textit{An
+Introduction to the Bootstrap}. Chapman \& Hall/CRC, 1993.
+
+\bibitem{mittal2012brisque} A. Mittal, A. K. Moorthy, and A. C. Bovik,
+``No-reference image quality assessment in the spatial domain,'' IEEE Trans.
+Image Processing, vol. 21, no. 12, pp. 4695--4708, 2012.
+
+\bibitem{vovk2005conformal} V. Vovk, A. Gammerman, and G. Shafer,
+\textit{Algorithmic Learning in a Random World}. Springer, 2005.
+
+\bibitem{angelopoulos2021gentle} A. N. Angelopoulos and S. Bates, ``A gentle
+introduction to conformal prediction and distribution-free uncertainty
+quantification,'' arXiv preprint arXiv:2107.07511, 2021.
+
+\bibitem{perona1990diffusion} P. Perona and J. Malik, ``Scale-space and edge
+detection using anisotropic diffusion,'' IEEE Trans. Pattern Analysis and
+Machine Intelligence, vol. 12, no. 7, pp. 629--639, 1990.
+
+\end{thebibliography}
+
+\end{document}
