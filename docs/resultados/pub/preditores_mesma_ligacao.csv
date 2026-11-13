@@ -1,0 +1,302 @@
+base,run,model,predictor,r2
+cifar10,pub_cifar10_s0,cifar10_mobilenetv2_x1_0,parâmetro nominal,0.2339183888673102
+cifar10,pub_cifar10_s0,cifar10_mobilenetv2_x1_0,PSNR,0.03772727177922419
+cifar10,pub_cifar10_s0,cifar10_mobilenetv2_x1_0,SSIM,0.5427175772767885
+cifar10,pub_cifar10_s0,cifar10_mobilenetv2_x1_0,LPIPS,0.8924835286106099
+cifar10,pub_cifar10_s0,cifar10_mobilenetv2_x1_0,energia por banda (Yin),0.13391892194105204
+cifar10,pub_cifar10_s0,cifar10_mobilenetv2_x1_0,distância entre features,0.9857201797551571
+cifar10,pub_cifar10_s0,cifar10_mobilenetv2_x1_0,IRE,0.8679054006655307
+cifar10,pub_cifar10_s0,cifar10_repvgg_a0,parâmetro nominal,0.27004156231551757
+cifar10,pub_cifar10_s0,cifar10_repvgg_a0,PSNR,0.04642049625947109
+cifar10,pub_cifar10_s0,cifar10_repvgg_a0,SSIM,0.5976908531252481
+cifar10,pub_cifar10_s0,cifar10_repvgg_a0,LPIPS,0.9259822592089845
+cifar10,pub_cifar10_s0,cifar10_repvgg_a0,energia por banda (Yin),0.18714132367605185
+cifar10,pub_cifar10_s0,cifar10_repvgg_a0,distância entre features,0.9843315211986519
+cifar10,pub_cifar10_s0,cifar10_repvgg_a0,IRE,0.8588778248791265
+cifar10,pub_cifar10_s0,cifar10_resnet20,parâmetro nominal,0.23300463540792749
+cifar10,pub_cifar10_s0,cifar10_resnet20,PSNR,0.04863333497644151
+cifar10,pub_cifar10_s0,cifar10_resnet20,SSIM,0.5345937883906676
+cifar10,pub_cifar10_s0,cifar10_resnet20,LPIPS,0.8764081682886792
+cifar10,pub_cifar10_s0,cifar10_resnet20,energia por banda (Yin),0.13710472025306453
+cifar10,pub_cifar10_s0,cifar10_resnet20,distância entre features,0.9842250522574094
+cifar10,pub_cifar10_s0,cifar10_resnet20,IRE,0.8716484757169598
+cifar10,pub_cifar10_s0,cifar10_resnet56,parâmetro nominal,0.22602873742651142
+cifar10,pub_cifar10_s0,cifar10_resnet56,PSNR,0.015402454515016872
+cifar10,pub_cifar10_s0,cifar10_resnet56,SSIM,0.5164682712196378
+cifar10,pub_cifar10_s0,cifar10_resnet56,LPIPS,0.8781376072561712
+cifar10,pub_cifar10_s0,cifar10_resnet56,energia por banda (Yin),0.06909900587353546
+cifar10,pub_cifar10_s0,cifar10_resnet56,distância entre features,0.9835248285336365
+cifar10,pub_cifar10_s0,cifar10_resnet56,IRE,0.8651661827247682
+cifar10,pub_cifar10_s0,cifar10_vgg16_bn,parâmetro nominal,0.22320537136697993
+cifar10,pub_cifar10_s0,cifar10_vgg16_bn,PSNR,0.021417508423659304
+cifar10,pub_cifar10_s0,cifar10_vgg16_bn,SSIM,0.5638838629191796
+cifar10,pub_cifar10_s0,cifar10_vgg16_bn,LPIPS,0.9167551638081113
+cifar10,pub_cifar10_s0,cifar10_vgg16_bn,energia por banda (Yin),0.11572915082429724
+cifar10,pub_cifar10_s0,cifar10_vgg16_bn,distância entre features,0.9796802745538731
+cifar10,pub_cifar10_s0,cifar10_vgg16_bn,IRE,0.8672479100272636
+cifar10,pub_cifar10_s1,cifar10_mobilenetv2_x1_0,parâmetro nominal,0.23850941788341473
+cifar10,pub_cifar10_s1,cifar10_mobilenetv2_x1_0,PSNR,0.03895865456819303
+cifar10,pub_cifar10_s1,cifar10_mobilenetv2_x1_0,SSIM,0.5417530987808912
+cifar10,pub_cifar10_s1,cifar10_mobilenetv2_x1_0,LPIPS,0.8927753320038662
+cifar10,pub_cifar10_s1,cifar10_mobilenetv2_x1_0,energia por banda (Yin),0.14817460280965455
+cifar10,pub_cifar10_s1,cifar10_mobilenetv2_x1_0,distância entre features,0.9861067775393405
+cifar10,pub_cifar10_s1,cifar10_mobilenetv2_x1_0,IRE,0.8618702805285559
+cifar10,pub_cifar10_s1,cifar10_repvgg_a0,parâmetro nominal,0.26824582599608504
+cifar10,pub_cifar10_s1,cifar10_repvgg_a0,PSNR,0.04754736500652157
+cifar10,pub_cifar10_s1,cifar10_repvgg_a0,SSIM,0.5993899843128048
+cifar10,pub_cifar10_s1,cifar10_repvgg_a0,LPIPS,0.9285690890674397
+cifar10,pub_cifar10_s1,cifar10_repvgg_a0,energia por banda (Yin),0.21677375969199253
+cifar10,pub_cifar10_s1,cifar10_repvgg_a0,distância entre features,0.9821915550032327
+cifar10,pub_cifar10_s1,cifar10_repvgg_a0,IRE,0.8473988222638992
+cifar10,pub_cifar10_s1,cifar10_resnet20,parâmetro nominal,0.23817519229097928
+cifar10,pub_cifar10_s1,cifar10_resnet20,PSNR,0.05213590820301983
+cifar10,pub_cifar10_s1,cifar10_resnet20,SSIM,0.5432584399024869
+cifar10,pub_cifar10_s1,cifar10_resnet20,LPIPS,0.8893241204995284
+cifar10,pub_cifar10_s1,cifar10_resnet20,energia por banda (Yin),0.15521096368234621
+cifar10,pub_cifar10_s1,cifar10_resnet20,distância entre features,0.9854406550413595
+cifar10,pub_cifar10_s1,cifar10_resnet20,IRE,0.8664057289179815
+cifar10,pub_cifar10_s1,cifar10_resnet56,parâmetro nominal,0.2280185660937447
+cifar10,pub_cifar10_s1,cifar10_resnet56,PSNR,0.021108045052751212
+cifar10,pub_cifar10_s1,cifar10_resnet56,SSIM,0.5160505671299724
+cifar10,pub_cifar10_s1,cifar10_resnet56,LPIPS,0.8804021984088467
+cifar10,pub_cifar10_s1,cifar10_resnet56,energia por banda (Yin),0.09694669767381436
+cifar10,pub_cifar10_s1,cifar10_resnet56,distância entre features,0.9806783021647306
+cifar10,pub_cifar10_s1,cifar10_resnet56,IRE,0.8551604394345769
+cifar10,pub_cifar10_s1,cifar10_vgg16_bn,parâmetro nominal,0.21071928060711143
+cifar10,pub_cifar10_s1,cifar10_vgg16_bn,PSNR,0.015562593701839544
+cifar10,pub_cifar10_s1,cifar10_vgg16_bn,SSIM,0.5500091191973118
+cifar10,pub_cifar10_s1,cifar10_vgg16_bn,LPIPS,0.912979097508978
+cifar10,pub_cifar10_s1,cifar10_vgg16_bn,energia por banda (Yin),0.12838758684450702
+cifar10,pub_cifar10_s1,cifar10_vgg16_bn,distância entre features,0.9786524058530823
+cifar10,pub_cifar10_s1,cifar10_vgg16_bn,IRE,0.8575307432760007
+cifar10,pub_cifar10_s2,cifar10_mobilenetv2_x1_0,parâmetro nominal,0.22807764857844082
+cifar10,pub_cifar10_s2,cifar10_mobilenetv2_x1_0,PSNR,0.025992056449298362
+cifar10,pub_cifar10_s2,cifar10_mobilenetv2_x1_0,SSIM,0.5405279744092879
+cifar10,pub_cifar10_s2,cifar10_mobilenetv2_x1_0,LPIPS,0.8965158644720198
+cifar10,pub_cifar10_s2,cifar10_mobilenetv2_x1_0,energia por banda (Yin),0.12634475766747366
+cifar10,pub_cifar10_s2,cifar10_mobilenetv2_x1_0,distância entre features,0.9865622024894521
+cifar10,pub_cifar10_s2,cifar10_mobilenetv2_x1_0,IRE,0.8614588686682514
+cifar10,pub_cifar10_s2,cifar10_repvgg_a0,parâmetro nominal,0.26986375498590676
+cifar10,pub_cifar10_s2,cifar10_repvgg_a0,PSNR,0.04433829835164549
+cifar10,pub_cifar10_s2,cifar10_repvgg_a0,SSIM,0.6019973425477211
+cifar10,pub_cifar10_s2,cifar10_repvgg_a0,LPIPS,0.9280876078058368
+cifar10,pub_cifar10_s2,cifar10_repvgg_a0,energia por banda (Yin),0.195435230683632
+cifar10,pub_cifar10_s2,cifar10_repvgg_a0,distância entre features,0.984137145048353
+cifar10,pub_cifar10_s2,cifar10_repvgg_a0,IRE,0.8557108176404323
+cifar10,pub_cifar10_s2,cifar10_resnet20,parâmetro nominal,0.23300034013605952
+cifar10,pub_cifar10_s2,cifar10_resnet20,PSNR,0.03498873967774829
+cifar10,pub_cifar10_s2,cifar10_resnet20,SSIM,0.5371865048232077
+cifar10,pub_cifar10_s2,cifar10_resnet20,LPIPS,0.8867289813368766
+cifar10,pub_cifar10_s2,cifar10_resnet20,energia por banda (Yin),0.12709003903355143
+cifar10,pub_cifar10_s2,cifar10_resnet20,distância entre features,0.9869702963516452
+cifar10,pub_cifar10_s2,cifar10_resnet20,IRE,0.867336893765605
+cifar10,pub_cifar10_s2,cifar10_resnet56,parâmetro nominal,0.21871649404380344
+cifar10,pub_cifar10_s2,cifar10_resnet56,PSNR,0.0036174005183344793
+cifar10,pub_cifar10_s2,cifar10_resnet56,SSIM,0.5056618993881408
+cifar10,pub_cifar10_s2,cifar10_resnet56,LPIPS,0.8772834676210697
+cifar10,pub_cifar10_s2,cifar10_resnet56,energia por banda (Yin),0.06596111754215617
+cifar10,pub_cifar10_s2,cifar10_resnet56,distância entre features,0.9815332030074139
+cifar10,pub_cifar10_s2,cifar10_resnet56,IRE,0.8535466909916787
+cifar10,pub_cifar10_s2,cifar10_vgg16_bn,parâmetro nominal,0.20637808516272116
+cifar10,pub_cifar10_s2,cifar10_vgg16_bn,PSNR,0.0012950607275150627
+cifar10,pub_cifar10_s2,cifar10_vgg16_bn,SSIM,0.5546464043823204
+cifar10,pub_cifar10_s2,cifar10_vgg16_bn,LPIPS,0.9179223003640843
+cifar10,pub_cifar10_s2,cifar10_vgg16_bn,energia por banda (Yin),0.10780595309153573
+cifar10,pub_cifar10_s2,cifar10_vgg16_bn,distância entre features,0.9809380385307943
+cifar10,pub_cifar10_s2,cifar10_vgg16_bn,IRE,0.8607227628408722
+imagenette,pub_imagenette_s0,convnext_tiny,parâmetro nominal,0.399262021210797
+imagenette,pub_imagenette_s0,convnext_tiny,PSNR,-0.022171296037694965
+imagenette,pub_imagenette_s0,convnext_tiny,SSIM,0.47327081434239604
+imagenette,pub_imagenette_s0,convnext_tiny,LPIPS,0.5684434199065651
+imagenette,pub_imagenette_s0,convnext_tiny,energia por banda (Yin),0.19954845126035448
+imagenette,pub_imagenette_s0,convnext_tiny,distância entre features,0.8812379376722437
+imagenette,pub_imagenette_s0,convnext_tiny,IRE,0.8228588215279834
+imagenette,pub_imagenette_s0,efficientnet_b0,parâmetro nominal,0.3882159539086778
+imagenette,pub_imagenette_s0,efficientnet_b0,PSNR,0.024692162096527692
+imagenette,pub_imagenette_s0,efficientnet_b0,SSIM,0.54580509385156
+imagenette,pub_imagenette_s0,efficientnet_b0,LPIPS,0.6884822126392656
+imagenette,pub_imagenette_s0,efficientnet_b0,energia por banda (Yin),0.264794286911759
+imagenette,pub_imagenette_s0,efficientnet_b0,distância entre features,0.9396454261994577
+imagenette,pub_imagenette_s0,efficientnet_b0,IRE,0.8414289982539263
+imagenette,pub_imagenette_s0,resnet18,parâmetro nominal,0.5243337629878984
+imagenette,pub_imagenette_s0,resnet18,PSNR,0.18818471748693189
+imagenette,pub_imagenette_s0,resnet18,SSIM,0.7503860057994184
+imagenette,pub_imagenette_s0,resnet18,LPIPS,0.8286517068789894
+imagenette,pub_imagenette_s0,resnet18,energia por banda (Yin),0.5259713619026063
+imagenette,pub_imagenette_s0,resnet18,distância entre features,0.9596835406933026
+imagenette,pub_imagenette_s0,resnet18,IRE,0.9415571594280915
+imagenette,pub_imagenette_s0,resnet50,parâmetro nominal,0.48659279376189335
+imagenette,pub_imagenette_s0,resnet50,PSNR,0.10765320197352612
+imagenette,pub_imagenette_s0,resnet50,SSIM,0.6754340387776177
+imagenette,pub_imagenette_s0,resnet50,LPIPS,0.7826247808713724
+imagenette,pub_imagenette_s0,resnet50,energia por banda (Yin),0.4471416409961002
+imagenette,pub_imagenette_s0,resnet50,distância entre features,0.9380368302730463
+imagenette,pub_imagenette_s0,resnet50,IRE,0.9008033023344506
+imagenette,pub_imagenette_s0,swin_t,parâmetro nominal,0.40826821183774986
+imagenette,pub_imagenette_s0,swin_t,PSNR,-0.04525457707229097
+imagenette,pub_imagenette_s0,swin_t,SSIM,0.40773166521443993
+imagenette,pub_imagenette_s0,swin_t,LPIPS,0.49101422030037634
+imagenette,pub_imagenette_s0,swin_t,energia por banda (Yin),0.04304407780328945
+imagenette,pub_imagenette_s0,swin_t,distância entre features,0.8916991377603356
+imagenette,pub_imagenette_s0,swin_t,IRE,0.7834094470562151
+imagenette,pub_imagenette_s0,vgg16_bn,parâmetro nominal,0.4667435345670897
+imagenette,pub_imagenette_s0,vgg16_bn,PSNR,0.093463570514422
+imagenette,pub_imagenette_s0,vgg16_bn,SSIM,0.612443546455173
+imagenette,pub_imagenette_s0,vgg16_bn,LPIPS,0.6976432957690779
+imagenette,pub_imagenette_s0,vgg16_bn,energia por banda (Yin),0.3547401876304731
+imagenette,pub_imagenette_s0,vgg16_bn,distância entre features,0.9577169339267152
+imagenette,pub_imagenette_s0,vgg16_bn,IRE,0.9092228052014688
+imagenette,pub_imagenette_s0,vit_b_16,parâmetro nominal,0.43111759649286485
+imagenette,pub_imagenette_s0,vit_b_16,PSNR,-0.011513162556100909
+imagenette,pub_imagenette_s0,vit_b_16,SSIM,0.5894067598364794
+imagenette,pub_imagenette_s0,vit_b_16,LPIPS,0.7615143203363617
+imagenette,pub_imagenette_s0,vit_b_16,energia por banda (Yin),0.26660042429005637
+imagenette,pub_imagenette_s0,vit_b_16,distância entre features,0.9486414086728729
+imagenette,pub_imagenette_s0,vit_b_16,IRE,0.8432182087127954
+imagenette,pub_imagenette_s1,convnext_tiny,parâmetro nominal,0.3964537325918931
+imagenette,pub_imagenette_s1,convnext_tiny,PSNR,-0.036642027781156994
+imagenette,pub_imagenette_s1,convnext_tiny,SSIM,0.4644066306583624
+imagenette,pub_imagenette_s1,convnext_tiny,LPIPS,0.575922918848351
+imagenette,pub_imagenette_s1,convnext_tiny,energia por banda (Yin),0.20558854990494568
+imagenette,pub_imagenette_s1,convnext_tiny,distância entre features,0.8831679498165521
+imagenette,pub_imagenette_s1,convnext_tiny,IRE,0.8163619352383622
+imagenette,pub_imagenette_s1,efficientnet_b0,parâmetro nominal,0.3858291687523754
+imagenette,pub_imagenette_s1,efficientnet_b0,PSNR,0.03326342970719609
+imagenette,pub_imagenette_s1,efficientnet_b0,SSIM,0.5455257143533347
+imagenette,pub_imagenette_s1,efficientnet_b0,LPIPS,0.6861460365252379
+imagenette,pub_imagenette_s1,efficientnet_b0,energia por banda (Yin),0.2720539372909838
+imagenette,pub_imagenette_s1,efficientnet_b0,distância entre features,0.9378699990005741
+imagenette,pub_imagenette_s1,efficientnet_b0,IRE,0.8269471904076283
+imagenette,pub_imagenette_s1,resnet18,parâmetro nominal,0.520887486699669
+imagenette,pub_imagenette_s1,resnet18,PSNR,0.19515961298959106
+imagenette,pub_imagenette_s1,resnet18,SSIM,0.7528869046423672
+imagenette,pub_imagenette_s1,resnet18,LPIPS,0.8373198566608335
+imagenette,pub_imagenette_s1,resnet18,energia por banda (Yin),0.5233667996926175
+imagenette,pub_imagenette_s1,resnet18,distância entre features,0.9569909590686727
+imagenette,pub_imagenette_s1,resnet18,IRE,0.9313431954706074
+imagenette,pub_imagenette_s1,resnet50,parâmetro nominal,0.4793132529056464
+imagenette,pub_imagenette_s1,resnet50,PSNR,0.08975729314548919
+imagenette,pub_imagenette_s1,resnet50,SSIM,0.6693281027437976
+imagenette,pub_imagenette_s1,resnet50,LPIPS,0.796611778194895
+imagenette,pub_imagenette_s1,resnet50,energia por banda (Yin),0.4403981556128336
+imagenette,pub_imagenette_s1,resnet50,distância entre features,0.9372826581697413
+imagenette,pub_imagenette_s1,resnet50,IRE,0.8994571543702843
+imagenette,pub_imagenette_s1,swin_t,parâmetro nominal,0.4174992447290691
+imagenette,pub_imagenette_s1,swin_t,PSNR,-0.03300840841752262
+imagenette,pub_imagenette_s1,swin_t,SSIM,0.4270613131999915
+imagenette,pub_imagenette_s1,swin_t,LPIPS,0.5105164819175158
+imagenette,pub_imagenette_s1,swin_t,energia por banda (Yin),0.0885858516025565
+imagenette,pub_imagenette_s1,swin_t,distância entre features,0.8862545465647509
+imagenette,pub_imagenette_s1,swin_t,IRE,0.7729898213173363
+imagenette,pub_imagenette_s1,vgg16_bn,parâmetro nominal,0.4711135393669852
+imagenette,pub_imagenette_s1,vgg16_bn,PSNR,0.09793441924664403
+imagenette,pub_imagenette_s1,vgg16_bn,SSIM,0.6159814194760943
+imagenette,pub_imagenette_s1,vgg16_bn,LPIPS,0.6966251843970344
+imagenette,pub_imagenette_s1,vgg16_bn,energia por banda (Yin),0.3512165599464022
+imagenette,pub_imagenette_s1,vgg16_bn,distância entre features,0.9536201627800749
+imagenette,pub_imagenette_s1,vgg16_bn,IRE,0.9013711104268729
+imagenette,pub_imagenette_s1,vit_b_16,parâmetro nominal,0.4196186778966209
+imagenette,pub_imagenette_s1,vit_b_16,PSNR,-0.03214462045468047
+imagenette,pub_imagenette_s1,vit_b_16,SSIM,0.5671356419106365
+imagenette,pub_imagenette_s1,vit_b_16,LPIPS,0.7507190777651084
+imagenette,pub_imagenette_s1,vit_b_16,energia por banda (Yin),0.26223373250766313
+imagenette,pub_imagenette_s1,vit_b_16,distância entre features,0.9505244177013027
+imagenette,pub_imagenette_s1,vit_b_16,IRE,0.810501934162942
+imagenette,pub_imagenette_s2,convnext_tiny,parâmetro nominal,0.3947478237762191
+imagenette,pub_imagenette_s2,convnext_tiny,PSNR,-0.038165813262798
+imagenette,pub_imagenette_s2,convnext_tiny,SSIM,0.4607256257900605
+imagenette,pub_imagenette_s2,convnext_tiny,LPIPS,0.5700107519928209
+imagenette,pub_imagenette_s2,convnext_tiny,energia por banda (Yin),0.19685884854345337
+imagenette,pub_imagenette_s2,convnext_tiny,distância entre features,0.8835888928772788
+imagenette,pub_imagenette_s2,convnext_tiny,IRE,0.8070443389596802
+imagenette,pub_imagenette_s2,efficientnet_b0,parâmetro nominal,0.37990037236190777
+imagenette,pub_imagenette_s2,efficientnet_b0,PSNR,0.03824507882535633
+imagenette,pub_imagenette_s2,efficientnet_b0,SSIM,0.5449902816522062
+imagenette,pub_imagenette_s2,efficientnet_b0,LPIPS,0.6801614588394924
+imagenette,pub_imagenette_s2,efficientnet_b0,energia por banda (Yin),0.2816067232884546
+imagenette,pub_imagenette_s2,efficientnet_b0,distância entre features,0.9393599901196186
+imagenette,pub_imagenette_s2,efficientnet_b0,IRE,0.8327151288424799
+imagenette,pub_imagenette_s2,resnet18,parâmetro nominal,0.5311513170727556
+imagenette,pub_imagenette_s2,resnet18,PSNR,0.21738913891972145
+imagenette,pub_imagenette_s2,resnet18,SSIM,0.7715160726591925
+imagenette,pub_imagenette_s2,resnet18,LPIPS,0.8408918975094885
+imagenette,pub_imagenette_s2,resnet18,energia por banda (Yin),0.5558191043433562
+imagenette,pub_imagenette_s2,resnet18,distância entre features,0.9637350383762688
+imagenette,pub_imagenette_s2,resnet18,IRE,0.9380706579600626
+imagenette,pub_imagenette_s2,resnet50,parâmetro nominal,0.48995817822306953
+imagenette,pub_imagenette_s2,resnet50,PSNR,0.11251020389081356
+imagenette,pub_imagenette_s2,resnet50,SSIM,0.6768834562878498
+imagenette,pub_imagenette_s2,resnet50,LPIPS,0.7899166397148031
+imagenette,pub_imagenette_s2,resnet50,energia por banda (Yin),0.46117587358118795
+imagenette,pub_imagenette_s2,resnet50,distância entre features,0.9367676281512113
+imagenette,pub_imagenette_s2,resnet50,IRE,0.9048812482707635
+imagenette,pub_imagenette_s2,swin_t,parâmetro nominal,0.41693762617386687
+imagenette,pub_imagenette_s2,swin_t,PSNR,-0.03000527729131086
+imagenette,pub_imagenette_s2,swin_t,SSIM,0.428196351243729
+imagenette,pub_imagenette_s2,swin_t,LPIPS,0.5127664171709692
+imagenette,pub_imagenette_s2,swin_t,energia por banda (Yin),0.07649329340882616
+imagenette,pub_imagenette_s2,swin_t,distância entre features,0.8836983700105
+imagenette,pub_imagenette_s2,swin_t,IRE,0.7792715037915754
+imagenette,pub_imagenette_s2,vgg16_bn,parâmetro nominal,0.4675262397606106
+imagenette,pub_imagenette_s2,vgg16_bn,PSNR,0.10729951128424853
+imagenette,pub_imagenette_s2,vgg16_bn,SSIM,0.610422305848068
+imagenette,pub_imagenette_s2,vgg16_bn,LPIPS,0.6849994615508816
+imagenette,pub_imagenette_s2,vgg16_bn,energia por banda (Yin),0.3569999796503792
+imagenette,pub_imagenette_s2,vgg16_bn,distância entre features,0.9479069808329184
+imagenette,pub_imagenette_s2,vgg16_bn,IRE,0.8928089996714472
+imagenette,pub_imagenette_s2,vit_b_16,parâmetro nominal,0.40536189800306344
+imagenette,pub_imagenette_s2,vit_b_16,PSNR,-0.02221904808276154
+imagenette,pub_imagenette_s2,vit_b_16,SSIM,0.5600503470441416
+imagenette,pub_imagenette_s2,vit_b_16,LPIPS,0.7471712065643035
+imagenette,pub_imagenette_s2,vit_b_16,energia por banda (Yin),0.26679764732513334
+imagenette,pub_imagenette_s2,vit_b_16,distância entre features,0.936920780708115
+imagenette,pub_imagenette_s2,vit_b_16,IRE,0.8401884646971972
+imagenet_val,pub_imagenet,convnext_tiny,parâmetro nominal,0.40967394515753
+imagenet_val,pub_imagenet,convnext_tiny,PSNR,-0.05190841469251106
+imagenet_val,pub_imagenet,convnext_tiny,SSIM,0.3956721605127955
+imagenet_val,pub_imagenet,convnext_tiny,LPIPS,0.48578118762989964
+imagenet_val,pub_imagenet,convnext_tiny,energia por banda (Yin),0.0018514815489404368
+imagenet_val,pub_imagenet,convnext_tiny,distância entre features,0.9320379688029559
+imagenet_val,pub_imagenet,convnext_tiny,IRE,0.8884196779210193
+imagenet_val,pub_imagenet,efficientnet_b0,parâmetro nominal,0.4234216424067272
+imagenet_val,pub_imagenet,efficientnet_b0,PSNR,0.01363908762122168
+imagenet_val,pub_imagenet,efficientnet_b0,SSIM,0.5022099403367286
+imagenet_val,pub_imagenet,efficientnet_b0,LPIPS,0.6414699655134216
+imagenet_val,pub_imagenet,efficientnet_b0,energia por banda (Yin),0.12887252677803174
+imagenet_val,pub_imagenet,efficientnet_b0,distância entre features,0.9626967511523857
+imagenet_val,pub_imagenet,efficientnet_b0,IRE,0.9104577329486208
+imagenet_val,pub_imagenet,resnet18,parâmetro nominal,0.577264395057579
+imagenet_val,pub_imagenet,resnet18,PSNR,0.19876144358980785
+imagenet_val,pub_imagenet,resnet18,SSIM,0.750148746123847
+imagenet_val,pub_imagenet,resnet18,LPIPS,0.8276911180961811
+imagenet_val,pub_imagenet,resnet18,energia por banda (Yin),0.48834377179182387
+imagenet_val,pub_imagenet,resnet18,distância entre features,0.9752328097401707
+imagenet_val,pub_imagenet,resnet18,IRE,0.9449485268366722
+imagenet_val,pub_imagenet,resnet50,parâmetro nominal,0.53396061374416
+imagenet_val,pub_imagenet,resnet50,PSNR,0.10802525887395997
+imagenet_val,pub_imagenet,resnet50,SSIM,0.6713457150442382
+imagenet_val,pub_imagenet,resnet50,LPIPS,0.7844599727317517
+imagenet_val,pub_imagenet,resnet50,energia por banda (Yin),0.3975189962329716
+imagenet_val,pub_imagenet,resnet50,distância entre features,0.9673280333035914
+imagenet_val,pub_imagenet,resnet50,IRE,0.930582793987072
+imagenet_val,pub_imagenet,swin_t,parâmetro nominal,0.3957140906774522
+imagenet_val,pub_imagenet,swin_t,PSNR,-0.06040541791138132
+imagenet_val,pub_imagenet,swin_t,SSIM,0.3522770432088015
+imagenet_val,pub_imagenet,swin_t,LPIPS,0.4368850963294011
+imagenet_val,pub_imagenet,swin_t,energia por banda (Yin),-0.04017598723173532
+imagenet_val,pub_imagenet,swin_t,distância entre features,0.9264152593617085
+imagenet_val,pub_imagenet,swin_t,IRE,0.8665030529345864
+imagenet_val,pub_imagenet,vgg16_bn,parâmetro nominal,0.4717836693651013
+imagenet_val,pub_imagenet,vgg16_bn,PSNR,0.04263027217449111
+imagenet_val,pub_imagenet,vgg16_bn,SSIM,0.5447782816040778
+imagenet_val,pub_imagenet,vgg16_bn,LPIPS,0.658293789838696
+imagenet_val,pub_imagenet,vgg16_bn,energia por banda (Yin),0.21602780691790102
+imagenet_val,pub_imagenet,vgg16_bn,distância entre features,0.9671227853936937
+imagenet_val,pub_imagenet,vgg16_bn,IRE,0.9157527392231177
+imagenet_val,pub_imagenet,vit_b_16,parâmetro nominal,0.5282898867798578
+imagenet_val,pub_imagenet,vit_b_16,PSNR,0.06213387983404517
+imagenet_val,pub_imagenet,vit_b_16,SSIM,0.6236221299016307
+imagenet_val,pub_imagenet,vit_b_16,LPIPS,0.7408227962499498
+imagenet_val,pub_imagenet,vit_b_16,energia por banda (Yin),0.2538314178630354
+imagenet_val,pub_imagenet,vit_b_16,distância entre features,0.9779637128029672
+imagenet_val,pub_imagenet,vit_b_16,IRE,0.9307949656942147
