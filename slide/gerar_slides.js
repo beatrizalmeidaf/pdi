@@ -22,7 +22,7 @@ const DEMO = JSON.parse(fs.readFileSync(path.join(ROOT, "slide", "dados_demos.js
 const APPLY_THEME = process.env.APPLY_THEME;
 
 // Quem apresenta cada parte (troque aqui se a divisão mudar).
-const P1 = "Beatriz", P2 = "Júlio", P3 = "Kamilla";
+const P1 = "Júlio", P2 = "Beatriz", P3 = "Kamilla";
 
 // ---------------------------------------------------------------- tema
 const THEME = {
@@ -47,7 +47,10 @@ const PARTE = {
   ab: { cor: C.text2, rot: "QUANDO MELHORAR PIORA" },
   rev: { cor: C.accent1, rot: "PARTE 1 · REVISÃO SISTEMÁTICA", n: "01" },
   apl: { cor: C.accent3, rot: "PARTE 2 · APLICAÇÃO", n: "02" },
-  art: { cor: C.accent2, rot: "PARTE 3 · ARTIGO", n: "03" },
+  art: { cor: C.accent2, rot: "PARTE 3 · ARTIGO: A FÓRMULA", n: "03" },
+  res: { cor: C.text2, rot: "PARTE 4 · RESULTADOS", n: "04" },
+  aplres: { cor: C.accent3, rot: "PARTE 4 · RESULTADOS DA APLICAÇÃO" },
+  artres: { cor: C.accent2, rot: "PARTE 4 · RESULTADOS DO ARTIGO" },
 };
 
 // ---------------------------------------------------------------- layouts
@@ -157,11 +160,11 @@ function divisor(parte, titulo, pergunta, topicos, quem, tempo, fala) {
   txt(s, topicos.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < topicos.length - 1 } })),
     { x: 0.95, y: 2.8, w: 8.1, h: 2.4, fontSize: 17, color: C.background1, paraSpaceAfter: 6 });
   txt(s, "Apresenta: " + quem, { x: 0.95, y: 5.25, w: 5, h: 0.35, fontSize: 14, bold: true, color: C.background1 });
-  [["rev", "Revisão"], ["apl", "Aplicação"], ["art", "Artigo"]].forEach(([k, r], i) => {
-    const x = 0.95 + i * 2.75, ativo = k === parte;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.8, w: 2.55, h: 0.55, rectRadius: 0.08,
+  [["rev", "Revisão"], ["apl", "Aplicação"], ["art", "A fórmula"], ["res", "Resultados"]].forEach(([k, r], i) => {
+    const x = 0.95 + i * 2.05, ativo = k === parte;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.8, w: 1.9, h: 0.55, rectRadius: 0.08,
       fill: { color: ativo ? C.background1 : p.cor }, line: { color: C.background1, width: 1.25 } });
-    txt(s, `${i + 1}  ${r}`, { x, y: 5.8, w: 2.55, h: 0.55, fontSize: 14, bold: true,
+    txt(s, `${i + 1}  ${r}`, { x, y: 5.8, w: 1.9, h: 0.55, fontSize: 13, bold: true,
       color: ativo ? p.cor : C.background1, align: "center", valign: "middle" });
   });
   return s;
@@ -173,7 +176,7 @@ function divisor(parte, titulo, pergunta, topicos, quem, tempo, fala) {
 sec("Abertura");
 {
   const s = novo("capa", "Capa", P1, "0:30",
-    "Boa tarde, pessoal. Meu nome é Beatriz, e comigo estão Júlio e Kamilla. O nosso trabalho parte de uma " +
+    "Boa tarde, pessoal. Meu nome é Júlio, e comigo estão Beatriz e Kamilla. O nosso trabalho parte de uma " +
     "pergunta que parece simples: quando a gente 'melhora' uma imagem antes de entregar para uma rede neural, a " +
     "rede acerta mais? Nos próximos trinta minutos, vamos apresentar as três entregas da disciplina, a revisão " +
     "sistemática, a aplicação e o artigo, e mostrar por que a resposta, quase sempre, é não.");
@@ -246,13 +249,13 @@ sec("Abertura");
 {
   const s = novo("ab", "Três entregas, uma linha de raciocínio", P1, "0:40",
     "A apresentação segue a ordem em que o trabalho foi feito, e cada entrega tem uma cor. Em azul, a revisão " +
-    "sistemática: o que a literatura já sabia e onde estavam as lacunas. Em verde, a aplicação: o laboratório " +
-    "que construímos para medir o efeito de cada técnica, que Júlio apresenta. Em laranja, o artigo: a fórmula " +
-    "que propomos para prever o dano, que Kamilla apresenta. A revisão gerou as hipóteses, a aplicação as testou " +
-    "e o artigo transformou os resultados numa ferramenta.");
+    "sistemática: o que a literatura já sabia e onde estavam as lacunas, que eu apresento. Em verde, a aplicação: o " +
+    "laboratório que construímos para medir o efeito de cada técnica. Em laranja, o artigo, com a fórmula que propomos " +
+    "para prever o dano. Beatriz apresenta a aplicação e a fórmula, e Kamilla fecha com os resultados de tudo. A " +
+    "revisão gerou as hipóteses, a aplicação as testou e o artigo transformou os resultados numa ferramenta.");
   [["1", "Revisão sistemática", "O que a literatura já sabe?", ["29 estudos analisados", "4 perguntas de pesquisa", "4 lacunas → 7 hipóteses"], P1, C.accent1],
     ["2", "Aplicação", "O que acontece de verdade?", ["14 técnicas, 106 doses", "12 redes, 3 bases", "50 mil imagens do ImageNet"], P2, C.accent3],
-    ["3", "Artigo", "Dá para prever o dano?", ["uma fórmula nova: o IRE", "dose segura sem rodar a rede", "formato IEEE"], P3, C.accent2]].forEach(([n, t, q, it, quem, cor], i) => {
+    ["3", "Artigo", "Dá para prever o dano?", ["uma fórmula nova: o IRE", "dose segura sem rodar a rede", "formato IEEE"], P2 + " e " + P3, C.accent2]].forEach(([n, t, q, it, quem, cor], i) => {
     const x = 0.5 + i * 3.07;
     card(s, x, 1.55, 2.85, 4.55, cor);
     txt(s, n, { x: x + 0.2, y: 1.65, w: 1, h: 0.8, fontSize: 40, bold: true, color: C.background1 });
@@ -262,9 +265,8 @@ sec("Abertura");
       { x: x + 0.2, y: 3.65, w: 2.5, h: 1.6, fontSize: 13, color: C.background1, paraSpaceAfter: 4 });
     txt(s, quem, { x: x + 0.2, y: 5.55, w: 2.5, h: 0.4, fontSize: 14, bold: true, color: C.background1 });
   });
-  mensagem(s, "Revisão → hipóteses   ·   Aplicação → testes   ·   Artigo → uma ferramenta para prever o dano", 6.25, 0.45);
+  mensagem(s, "Júlio: revisão   ·   Beatriz: aplicação e fórmula   ·   Kamilla: resultados e conclusão", 6.25, 0.45);
 }
-
 // ======================================================================================
 // PARTE 1 — REVISÃO SISTEMÁTICA (P1)
 // ======================================================================================
@@ -441,7 +443,7 @@ divisor("rev", "Revisão sistemática", "O que a literatura já sabia, e o que f
     "testados. A dose é sempre medida pelo botão do algoritmo, e não pelo que acontece com a imagem. Ninguém " +
     "separa a rede 'estranhar' a imagem da informação ter sido de fato perdida. E a explicação espectral fica só " +
     "no discurso. Dessas lacunas saíram sete hipóteses, que estão aqui à direita. Para testá-las, construímos a " +
-    "aplicação, que Júlio vai mostrar agora.");
+    "aplicação, que Beatriz vai mostrar agora.");
   [["Técnicas pouco testadas", "equalização, aguçamento, super-resolução"], ["Dose pelo \"botão\"", "σ, qualidade… não comparáveis"],
     ["Estranhar × perder", "domínio ou informação perdida?"], ["Espectro só no discurso", "hipótese qualitativa"]].forEach(([t, d], i) => {
     const y = 1.5 + i * 1.12;
@@ -460,16 +462,16 @@ divisor("rev", "Revisão sistemática", "O que a literatura já sabia, e o que f
     { x: 5.3, y: 2.05, w: 4.05, h: 3.75, fontSize: 13, color: C.background1, paraSpaceAfter: 5 });
   mensagem(s, "Cada lacuna virou uma hipótese, testada na aplicação.", 6.05, 0.6);
 }
-
 // ======================================================================================
 // PARTE 2 — APLICAÇÃO (P2)
 // ======================================================================================
 sec("Parte 2 — Aplicação");
 divisor("apl", "Aplicação", "O que acontece de verdade, técnica por técnica?",
-  ["Como o sistema funciona e o tamanho do experimento", "Técnicas implementadas do zero, e conferidas",
-    "Resultados: limiares, a ilusão do aguçamento, frequências, redes", "JPEG e cor; re-treinar resolve?; reprodutibilidade"], P2, "0:20",
-  "Valeu, Beatriz. Meu nome é Júlio e vou mostrar a segunda entrega: a aplicação. Primeiro como ela funciona e o " +
-  "tamanho do experimento, depois os resultados, que são o centro desta parte.");
+  ["Como o sistema funciona: os cinco experimentos", "O tamanho do experimento: técnicas, redes e bases",
+    "Técnicas implementadas do zero, e conferidas", "Tudo reproduzível (os resultados ficam para a parte 4)"], P2, "0:20",
+  "Valeu, Júlio. Meu nome é Beatriz e vou mostrar a segunda entrega, a aplicação: como ela funciona, o tamanho " +
+  "do experimento e como garantimos que as técnicas estavam certas. Depois sigo com a fórmula do artigo, e os " +
+  "resultados ficam com Kamilla, no final.");
 {
   const s = novo("apl", "Como a aplicação funciona: cinco experimentos", P2, "1:00",
     "Este é o fluxo da aplicação. Pegamos uma imagem limpa, aplicamos uma técnica numa certa dose, e medimos duas " +
@@ -537,151 +539,10 @@ divisor("apl", "Aplicação", "O que acontece de verdade, técnica por técnica?
   mensagem(s, "Implementar do zero não foi só exercício: foi o que revelou esses problemas.", 6.12, 0.55);
 }
 {
-  const s = novo("apl", "Desmistificando: dose, limiar e confiança", P2, "1:00",
-    "Para analisar, usamos o vocabulário da farmacologia. Dose é a intensidade da técnica, como o sigma do desfoque. " +
-    "O limiar, que lá se chama benchmark dose, é a dose em que a rede perde um ponto de acerto. No gráfico, a acurácia " +
-    "do ImageNet cai conforme o desfoque aumenta e cruza menos um ponto em sigma 0,55: meio pixel. Para saber se uma " +
-    "diferença é real ou sorte, usamos o teste de McNemar, que compara as mesmas imagens antes e depois, e para dar a " +
-    "margem de erro reamostramos as imagens centenas de vezes, o bootstrap. A vantagem desse vocabulário é comparar " +
-    "técnicas diferentes: em vez de 'o gaussiano piora', dizemos 'o gaussiano começa a piorar em meio pixel'.");
-  img(s, FIG("g_limiar.png"), 0.4, 1.45, 5.6, 5.0, "Desfoque contra variação de acerto, com o limiar");
-  [["Dose", "a intensidade: σ, força, qualidade do JPEG", C.accent3], ["Limiar (BMD)", "dose em que a rede perde 1 ponto", C.accent2],
-    ["Teste de McNemar", "a mudança é real ou sorte? compara as mesmas imagens", C.accent1], ["Bootstrap", "reamostra as imagens para dar a margem de erro", C.text2]].forEach(([t, d, cor], i) => {
-    const y = 1.5 + i * 1.25;
-    card(s, 6.2, y, 3.3, 1.1);
-    txt(s, t, { x: 6.35, y: y + 0.08, w: 3.0, h: 0.38, fontSize: 15, bold: true, color: cor });
-    txt(s, d, { x: 6.35, y: y + 0.48, w: 3.0, h: 0.55, fontSize: 12 });
-  });
-}
-{
-  const s = novo("apl", "Resultado 1: toda técnica tem um limiar", P2, "0:45",
-    "Primeiro resultado. Cada gráfico é uma técnica, e cada linha uma base. Acima de zero a técnica ajudaria; abaixo, " +
-    "atrapalha. Em azul, as imagens pequenas: o dano começa cedo e cresce rápido; no gaussiano, despenca até menos " +
-    "oitenta pontos. Nas imagens grandes, as redes aguentam doses maiores, mas todas as técnicas acabam prejudicando, " +
-    "inclusive as que só adicionam detalhe, como o aguçamento, e as que só redistribuem o brilho, como a equalização.");
-  img(s, ART("curvas_dose.png"), 0.5, 1.42, 9.0, 4.55, "Curvas dose-resposta de seis técnicas nas três bases");
-  mensagem(s, "Em 32 px, nenhuma dose de nenhuma técnica melhorou a rede. Todas pioram a partir de algum ponto.", 6.07, 0.6);
-}
-{
-  const s = novo("apl", "Resultado 2: o mapa dos limiares", P2, "0:50",
-    "Este mapa resume os limiares: cada linha é uma técnica, cada coluna uma rede, e o número é a dose em que a rede " +
-    "perde um ponto. O verde indica que existe uma janela: a técnica cumpre o que promete, por exemplo dez por cento " +
-    "mais nitidez, antes de prejudicar a rede. Repare na linha do gaussiano: o limiar fica em torno de meio pixel " +
-    "em praticamente todas as colunas, das redes pequenas às grandes. Em 224 pixels há janela para o aguçamento leve; " +
-    "na mediana, quase nunca, porque o menor filtro possível já custa mais de um ponto.");
-  img(s, FIG("p_janelas_operacionais.png"), 0.5, 1.42, 9.0, 3.6, "Limiar de dano e janela operacional por técnica e rede");
-  [["~0,5 px", "limiar do desfoque em todas as 12 redes"], ["verde", "a técnica cumpre o que promete antes de prejudicar"],
-    ["mediana", "o menor filtro (k = 3) já passa do limiar"]].forEach(([n, d], i) => {
-    const x = 0.5 + i * 3.05;
-    card(s, x, 5.15, 2.85, 1.5);
-    txt(s, n, { x: x + 0.15, y: 5.22, w: 2.55, h: 0.5, fontSize: 20, bold: true, color: C.accent3 });
-    txt(s, d, { x: x + 0.15, y: 5.72, w: 2.55, h: 0.85, fontSize: 13 });
-  });
-}
-{
-  const s = novo("apl", "Resultado 3: aguçar parecia ajudar, mas era ilusão", P2, "0:50",
-    "No Imagenette, deixar a imagem levemente mais nítida aumentou o acerto nas sete redes, até 2,7 pontos. Parecia a " +
-    "exceção. Mas o Imagenette tem só dez classes, e a rede escolhe entre mil. Quando olhamos só a escolha entre as dez, " +
-    "as barras verdes, o ganho some: todo ele veio de imagens que a rede chamava de uma classe vizinha fora da prova, " +
-    "como outra raça de cachorro. Pegamos as mesmas dez classes dentro do ImageNet completo, e nenhuma rede ganhou. No " +
-    "ImageNet inteiro, a mesma dose custa até 1,5 ponto. E o CLAHE, exceção apontada pela revisão, só piorou.");
-  img(s, FIG("g_hormese.png"), 0.4, 1.45, 5.7, 4.55, "Ganho com nitidez leve: 1000 classes contra 10 classes");
-  card(s, 6.3, 1.5, 3.2, 2.15);
-  txt(s, "100% do ganho", { x: 6.45, y: 1.58, w: 2.9, h: 0.5, fontSize: 22, bold: true, color: C.accent2 });
-  txt(s, "veio de imagens que a rede chamava de uma classe vizinha, fora da prova", { x: 6.45, y: 2.1, w: 2.95, h: 1.45, fontSize: 13 });
-  card(s, 6.3, 3.85, 3.2, 2.15, C.accent3);
-  txt(s, "No ImageNet", { x: 6.45, y: 3.93, w: 2.9, h: 0.5, fontSize: 20, bold: true, color: C.background1 });
-  txt(s, "mesmas classes: nenhum ganho significativo. Base inteira: custa até 1,5 p.p.", { x: 6.45, y: 4.43, w: 2.95, h: 1.5, fontSize: 13, color: C.background1 });
-  mensagem(s, "O jeito de medir pode criar um ganho que não existe. E o CLAHE, exceção da revisão, só piorou.", 6.12, 0.55);
-}
-{
-  const s = novo("apl", "Resultado 4: bonito para nós × bom para a rede", P2, "0:40",
-    "E a qualidade que nós percebemos? Medimos com o BRISQUE, uma métrica automática de qualidade visual. Cada ponto " +
-    "é uma dose, e o canto de cima à direita seria melhor para as pessoas e para a rede ao mesmo tempo. Em imagens " +
-    "pequenas, a qualidade visual só sobe às custas da rede. Em imagens grandes, o aguçamento leve melhora a qualidade " +
-    "visual quase sem custo: no ImageNet, dezesseis por cento melhor no BRISQUE, perdendo só 0,1 ponto.");
-  img(s, FIG("p_tradeoff_brisque.png"), 0.5, 1.45, 9.0, 2.5, "Qualidade perceptual (BRISQUE) contra acurácia");
-  [["32 px", "a qualidade visual só melhora às custas da rede", C.accent2], ["Imagenette", "o aguçamento leve melhora os dois (artefato visto antes)", C.accent4],
-    ["ImageNet", "aguçamento leve: BRISQUE 16% melhor, custando 0,1 p.p.", C.accent3]].forEach(([t, d, cor], i) => {
-    const x = 0.5 + i * 3.05;
-    card(s, x, 4.15, 2.85, 1.75);
-    txt(s, t, { x: x + 0.15, y: 4.23, w: 2.55, h: 0.45, fontSize: 18, bold: true, color: cor });
-    txt(s, d, { x: x + 0.15, y: 4.7, w: 2.55, h: 1.1, fontSize: 13 });
-  });
-  mensagem(s, "Em alta resolução existe uma faixa de aguçamento neutra para a rede; em baixa, não.", 6.07, 0.6);
-}
-{
-  const s = novo("apl", "Resultado 5: qual frequência a rede usa", P2, "0:40",
-    "Com o oráculo, tiramos uma faixa de frequência por vez e medimos o estrago. Nas imagens pequenas, qualquer faixa " +
-    "custa pouco. Nas grandes, quase tudo está nos graves: tirar a faixa mais baixa derruba de 30 a 64 pontos. O ViT, " +
-    "a linha cinza escura, depende quase só dela, e é por isso que ele aguenta melhor o desfoque, que mexe nos agudos.");
-  img(s, ART("bandas_criticas.png"), 0.5, 1.45, 9.0, 2.46, "Queda de acerto ao remover cada faixa de frequência");
-  [["32 px", "qualquer faixa custa pouco (4–7 p.p.): a rede usa um pouco de tudo", C.accent1],
-    ["224 px", "quase tudo nos graves: tirar a faixa mais baixa custa 30–64 p.p.", C.accent2],
-    ["ViT", "depende quase só dos graves: aguenta melhor o desfoque", C.text2]].forEach(([t, d, cor], i) => {
-    const x = 0.5 + i * 3.05;
-    card(s, x, 4.1, 2.85, 1.85);
-    txt(s, t, { x: x + 0.15, y: 4.18, w: 2.55, h: 0.45, fontSize: 20, bold: true, color: cor });
-    txt(s, d, { x: x + 0.15, y: 4.68, w: 2.55, h: 1.2, fontSize: 13 });
-  });
-  mensagem(s, "A frequência que importa depende da resolução e da arquitetura (H3).", 6.12, 0.55);
-}
-{
-  const s = novo("apl", "Resultado 6: quem aguenta mais", P2, "0:40",
-    "Comparando as redes pela queda média em todas as doses: no ImageNet, o ViT é o mais robusto, perdendo em média " +
-    "três pontos, seguido da ConvNeXt; a VGG e as ResNets são as que mais sofrem. Interessante que a arquitetura " +
-    "importa mais que o rótulo: a ConvNeXt, que é uma CNN moderna, fica perto do ViT, e o Swin, que é transformer, " +
-    "fica perto das CNNs.");
-  img(s, ART("robustez_pub.png"), 0.5, 1.45, 9.0, 2.75, "Queda média de acerto por rede");
-  card(s, 0.5, 4.4, 4.4, 1.55, C.accent3);
-  txt(s, "Mais robustos", { x: 0.65, y: 4.48, w: 4, h: 0.4, fontSize: 17, bold: true, color: C.background1 });
-  txt(s, "ViT (3,0 p.p.) e ConvNeXt (4,2) no ImageNet", { x: 0.65, y: 4.92, w: 4.1, h: 0.9, fontSize: 14, color: C.background1 });
-  card(s, 5.1, 4.4, 4.4, 1.55, C.accent2);
-  txt(s, "Mais frágeis", { x: 5.25, y: 4.48, w: 4, h: 0.4, fontSize: 17, bold: true, color: C.background1 });
-  txt(s, "VGG-16 (6,3 p.p.) e ResNets (5,4–5,5)", { x: 5.25, y: 4.92, w: 4.1, h: 0.9, fontSize: 14, color: C.background1 });
-  mensagem(s, "A arquitetura importa mais que o rótulo: ConvNeXt (CNN) fica perto do ViT; Swin (transformer), das CNNs.", 6.12, 0.55);
-}
-{
-  const s = novo("apl", "Resultado 7: no JPEG, quem muda a decisão é a cor", P2, "0:40",
-    "O JPEG normalmente guarda a cor com metade da resolução, porque o olho quase não nota: é a subamostragem 4:2:0. " +
-    "Ampliado, dá para ver o vermelho do telhado vazando no céu. No gráfico, a linha azul é o JPEG padrão e a laranja " +
-    "guarda a cor inteira, o 4:4:4. Mesmo na qualidade 100, onde ninguém vê diferença, o padrão já custa até 0,6 ponto " +
-    "no ImageNet, e o 4:4:4 praticamente nada. É uma melhoria de graça para quem guarda imagens para uma rede.");
-  [["jpeg_original_zoom.png", "original"], ["jpeg_jpeg_q20.png", "4:2:0 (padrão)"], ["jpeg_jpeg444_q20.png", "4:4:4 (cor inteira)"]].forEach(([f, t], i) => {
-    const x = 0.5 + i * 1.8;
-    img(s, FIG(f), x, 1.45, 1.65, 1.65, t);
-    txt(s, t, { x: x - 0.1, y: 3.13, w: 1.85, h: 0.3, fontSize: 12, bold: true, color: C.text2, align: "center" });
-  });
-  fonte(s, "Zoom 6×, qualidade 20 (para ficar visível)", 3.45);
-  card(s, 5.95, 1.45, 3.55, 2.2);
-  txt(s, "Na qualidade 100", { x: 6.1, y: 1.53, w: 3.3, h: 0.4, fontSize: 16, bold: true, color: C.accent3 });
-  txt(s, [{ text: "4:2:0: até −0,6 p.p.", options: { color: C.accent2, bold: true, breakLine: true } },
-    { text: "4:4:4: ≈ 0", options: { color: C.accent3, bold: true, breakLine: true } },
-    { text: "Invisível para o olho, não para a rede.", options: {} }], { x: 6.1, y: 1.95, w: 3.3, h: 1.6, fontSize: 15, paraSpaceAfter: 5 });
-  img(s, ART("jpeg_cor.png"), 0.5, 3.75, 9.0, 2.3, "JPEG 4:2:0 contra 4:4:4 nas três bases");
-  mensagem(s, "Dica de graça: salve com a cor inteira (4:4:4).", 6.17, 0.5);
-}
-{
-  const s = novo("apl", "Resultado 8: re-treinar a rede resolve?", P2, "0:45",
-    "E se re-treinarmos a rede com as imagens processadas? Depende. No aguçamento e no desfoque, sim: a rede só estava " +
-    "estranhando as imagens. No desfoque, só reajustar as estatísticas internas da rede, sem treinar nada, já leva o " +
-    "acerto de 39 para 85 por cento. Já no JPEG forte e na mediana, a informação foi jogada fora: mesmo re-treinando, " +
-    "falta até 13 pontos. Consequência prática: se precisa desfocar ou aguçar, re-treine; se precisa comprimir muito, " +
-    "re-treinar ajuda pouco.");
-  img(s, FIG("g_retreino.png"), 0.4, 1.45, 6.0, 4.6, "Acerto da rede original, reajustada e re-treinada");
-  card(s, 6.6, 1.5, 2.9, 2.2);
-  txt(s, "Só estranhamento", { x: 6.75, y: 1.58, w: 2.6, h: 0.4, fontSize: 16, bold: true, color: C.accent3 });
-  txt(s, "aguçamento e desfoque: re-treinando, volta quase tudo", { x: 6.75, y: 2.0, w: 2.65, h: 1.6, fontSize: 13 });
-  card(s, 6.6, 3.85, 2.9, 2.2);
-  txt(s, "Informação perdida", { x: 6.75, y: 3.93, w: 2.6, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
-  txt(s, "JPEG forte e mediana: mesmo re-treinando, falta até 13 p.p.", { x: 6.75, y: 4.35, w: 2.65, h: 1.6, fontSize: 13 });
-  mensagem(s, "Desfoque e aguçamento são estranhamento; JPEG forte e mediana destroem informação (H4).", 6.12, 0.55);
-}
-{
   const s = novo("apl", "Tudo reproduzível", P2, "0:35",
     "Por fim, tudo é reproduzível. Cada etapa é um comando; há 68 testes automáticos, um site com os resultados " +
     "interativos e um kit pronto para um estudo com pessoas, que ainda não aplicamos. O comando safe-dose calcula a dose " +
-    "segura de uma técnica sem rodar a rede, que é justamente o que o artigo propõe. Com isso, passo para Kamilla.");
+    "segura de uma técnica sem rodar a rede, que é justamente o que o artigo propõe. Com o laboratório montado, vamos à fórmula.");
   card(s, 0.5, 1.5, 5.3, 4.5, C.text2);
   txt(s, [{ text: "make setup && make download", options: { breakLine: true } }, { text: "make test && make verify", options: { breakLine: true } },
     { text: "make sweep DATASETS=imagenette", options: { breakLine: true } }, { text: "make report", options: { breakLine: true } },
@@ -696,18 +557,17 @@ divisor("apl", "Aplicação", "O que acontece de verdade, técnica por técnica?
   });
   mensagem(s, "Código, dados agregados, figuras e o site: github.com/beatrizalmeidaf/pdi", 6.12, 0.55);
 }
-
 // ======================================================================================
-// PARTE 3 — ARTIGO (P3)
+// PARTE 3 — ARTIGO: A FÓRMULA (P2)
 // ======================================================================================
-sec("Parte 3 — Artigo");
-divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
+sec("Parte 3 — Artigo: a fórmula");
+divisor("art", "Artigo: a fórmula", "Dá para prever o dano sem rodar a rede?",
   ["A tese e o que há de novo", "Por que o PSNR falha: mesmo PSNR, dano diferente",
-    "A fórmula (IRE): como foi achada, o que significa, demonstrações", "Resultados: precisão, técnicas novas, outras redes e dose segura"], P3, "0:20",
-  "Valeu, Júlio. Meu nome é Kamilla e vou falar da terceira entrega: o artigo. Vou mostrar a fórmula que propomos com " +
-  "calma: como chegamos nela, o que ela significa, e uma demonstração numa foto de verdade.");
+    "A fórmula (IRE): como foi achada e o que significa", "Demonstrações numa foto de verdade"], P2, "0:20",
+  "Seguindo para a terceira entrega, o artigo. Aqui vou mostrar a ideia central e a fórmula que propomos, com calma: " +
+  "como chegamos nela, o que ela significa e uma demonstração numa foto de verdade.");
 {
-  const s = novo("art", "A tese do artigo e o que há de novo", P3, "0:50",
+  const s = novo("art", "A tese do artigo e o que há de novo", P2, "0:50",
     "A tese do artigo cabe numa frase: a dose de um pré-processamento deve ser medida pelo que ele faz com a imagem, " +
     "e não pelo botão do algoritmo. Medindo assim, técnicas muito diferentes ficam na mesma régua, o dano vira previsível " +
     "e a previsão vira uma dose segura. A tabela compara com os trabalhos mais próximos: os estudos de qualidade medem " +
@@ -726,7 +586,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   fonte(s, "Formato IEEE (conferência), pensado para SIBGRAPI ou BRACIS", 5.9);
 }
 {
-  const s = novo("art", "Por que não o PSNR? Mesmo PSNR, dano diferente", P3, "1:00",
+  const s = novo("art", "Por que não o PSNR? Mesmo PSNR, dano diferente", P2, "1:00",
     "Por que não usar simplesmente o PSNR, a métrica de diferença entre imagens que vimos na disciplina? Olhem estes " +
     "dois pares, com dados reais do ImageNet. À esquerda, uma equalização leve e um JPEG de qualidade 40 têm praticamente " +
     "o mesmo PSNR, cerca de 30,6 decibéis. Para o PSNR, estragaram a imagem igualmente. Mas a rede mudou de ideia em " +
@@ -753,7 +613,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "O PSNR diz que são iguais; a rede discorda; o IRE acerta a diferença.", 6.12, 0.55);
 }
 {
-  const s = novo("art", "Desmistificando: amplitude e fase", P3, "0:45",
+  const s = novo("art", "Desmistificando: amplitude e fase", P2, "0:45",
     "A resposta passa por um conceito: cada onda de Fourier tem duas informações, a amplitude, que é quanto daquela " +
     "onda existe, e a fase, que é onde ela está posicionada. Um experimento clássico, de Oppenheim e Lim, de 1981: " +
     "pegamos a amplitude do cachorro e a fase da igreja. O resultado parece a igreja. O contrário parece o cachorro. Ou " +
@@ -778,7 +638,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
     { x: 0.7, y: 5.55, w: 8.6, h: 1.05, fontSize: 19, bold: true, color: C.background1, align: "center", valign: "middle" });
 }
 {
-  const s = novo("art", "Como a fórmula foi achada", P3, "1:00",
+  const s = novo("art", "Como a fórmula foi achada", P2, "1:00",
     "Como chegamos na fórmula? Por tentativa e erro, mas com uma regra rígida: cada versão era testada prevendo uma " +
     "técnica que ela nunca tinha visto. Começamos pelo que a literatura sugeria, a energia que a técnica removeu em cada " +
     "frequência: explicava só 13 por cento. Deixar a resposta não linear ajudou pouco: 23. Olhando onde errava, vimos " +
@@ -800,7 +660,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "O salto veio da fase: 0,23 → 0,85. A cor corrigiu o JPEG (previsto/observado de 0,15 para ≈ 1).", 6.12, 0.55);
 }
 {
-  const s = novo("art", "A fórmula, termo a termo", P3, "0:50",
+  const s = novo("art", "A fórmula, termo a termo", P2, "0:50",
     "Esta é a fórmula. O risco é uma soma de três partes. A primeira, em azul, é a energia da perturbação em cada anel " +
     "de frequência: quanto a técnica mexeu em cada faixa. A segunda, em verde, é o mesmo nos canais de cor. A terceira, " +
     "em laranja, é a perda de estrutura: um menos a coerência, que vale zero quando a fase continua igual e cresce " +
@@ -833,7 +693,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "Não precisa rodar a rede: só compara a imagem antes e depois.", 6.2, 0.5);
 }
 {
-  const s = novo("art", "De risco para probabilidade", P3, "0:40",
+  const s = novo("art", "De risco para probabilidade", P2, "0:40",
     "E como o risco vira uma probabilidade? Pela conta 1 menos e elevado a menos o risco. Pensem em andar na chuva: " +
     "cada gota é uma chance de se molhar, e a chance de continuar seco cai exponencialmente com o número de gotas. Aqui, " +
     "cada pedacinho de perturbação é uma chance de a rede mudar de ideia. Risco 0,01 dá um por cento; risco 1 dá 63. E " +
@@ -851,7 +711,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "P(mudar de ideia) = 1 − e^(−risco): risco 0 → 0%; risco 1 → 63%.", 6.12, 0.55);
 }
 {
-  const s = novo("art", "Demonstração 1: o que a fórmula enxerga", P3, "0:45",
+  const s = novo("art", "Demonstração 1: o que a fórmula enxerga", P2, "0:45",
     "Voltando ao par do aguçamento com o bilateral, que têm o mesmo PSNR. Na primeira coluna, o que mudou na foto, " +
     "ampliado: o aguçamento mexe em muitas bordas. Na segunda, onde mudou no espectro. Na terceira, a perda de " +
     "estrutura por faixa de frequência. O aguçamento muda muita coisa, mas quase não mexe na estrutura: a perda fica " +
@@ -867,12 +727,12 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "Mesmo PSNR, estruturas diferentes: o PSNR soma tudo junto; o IRE separa.", 6.12, 0.55);
 }
 {
-  const s = novo("art", "Demonstração 2: a fórmula calculada numa foto", P3, "0:45",
+  const s = novo("art", "Demonstração 2: a fórmula calculada numa foto", P2, "0:45",
     "Aqui a fórmula foi calculada de verdade, nesta foto do cachorro, com os pesos que ela aprendeu para a ResNet-50. " +
     "Para cada técnica, a barra mostra o risco e de onde ele vem: estrutura em laranja, energia em azul, cor em verde. " +
     "Para esta foto, a fórmula prevê seis, quatro, dezoito e vinte por cento de chance de a rede mudar de ideia. Na base " +
     "inteira, a ResNet-50 mudou de ideia em oito, cinco, vinte e três e vinte e um por cento. A ordem bate, e a escala " +
-    "também. E repare: no JPEG aparece um pedaço verde, da cor, que é exatamente o achado da subamostragem.");
+    "também. E repare: no JPEG aparece um pedaço verde, da cor, que é exatamente o achado da subamostragem, que Kamilla vai mostrar. Com isso, passo para Kamilla e os resultados.");
   img(s, FIG("d_calculadora.png"), 0.5, 1.42, 9.0, 3.85, "Risco do IRE na foto do cachorro, por técnica e por componente");
   grade(s, 0.5, 5.35, [3.0, 1.5, 1.5, 1.5, 1.5], 0.36, [
     ["ResNet-50", "Aguçamento", "Equalização", "Bilateral", "JPEG q40"],
@@ -880,8 +740,158 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
     ["Observado nas 50 mil imagens", ...DEMO.calculadora.map((r) => br(r.obs, 0) + "%")],
   ], { fs: 12, cab: C.accent2 });
 }
+// ======================================================================================
+// PARTE 4 — RESULTADOS DA APLICAÇÃO E DO ARTIGO (P3)
+// ======================================================================================
+sec("Parte 4 — Resultados");
+divisor("res", "Resultados", "O que medimos, e o que a fórmula consegue?",
+  ["Da aplicação: limiares, a ilusão do aguçamento, frequências e redes", "Da aplicação: JPEG e cor; re-treinar resolve?",
+    "Do artigo: precisão da fórmula, técnicas novas e outras redes", "Dose segura, hipóteses testadas e conclusões"], P3, "0:15",
+  "Valeu, Beatriz. Meu nome é Kamilla e vou mostrar os resultados: primeiro os da aplicação, técnica por técnica, e " +
+  "depois os da fórmula do artigo, terminando com as hipóteses da revisão e as conclusões.");
 {
-  const s = novo("art", "Resultado: melhor que as métricas conhecidas", P3, "0:40",
+  const s = novo("aplres", "Desmistificando: dose, limiar e confiança", P3, "1:00",
+    "Para ler os resultados, usamos o vocabulário da farmacologia. Dose é a intensidade da técnica, como o sigma do desfoque. " +
+    "O limiar, que lá se chama benchmark dose, é a dose em que a rede perde um ponto de acerto. No gráfico, a acurácia " +
+    "do ImageNet cai conforme o desfoque aumenta e cruza menos um ponto em sigma 0,55: meio pixel. Para saber se uma " +
+    "diferença é real ou sorte, usamos o teste de McNemar, que compara as mesmas imagens antes e depois, e para dar a " +
+    "margem de erro reamostramos as imagens centenas de vezes, o bootstrap. A vantagem desse vocabulário é comparar " +
+    "técnicas diferentes: em vez de 'o gaussiano piora', dizemos 'o gaussiano começa a piorar em meio pixel'.");
+  img(s, FIG("g_limiar.png"), 0.4, 1.45, 5.6, 5.0, "Desfoque contra variação de acerto, com o limiar");
+  [["Dose", "a intensidade: σ, força, qualidade do JPEG", C.accent3], ["Limiar (BMD)", "dose em que a rede perde 1 ponto", C.accent2],
+    ["Teste de McNemar", "a mudança é real ou sorte? compara as mesmas imagens", C.accent1], ["Bootstrap", "reamostra as imagens para dar a margem de erro", C.text2]].forEach(([t, d, cor], i) => {
+    const y = 1.5 + i * 1.25;
+    card(s, 6.2, y, 3.3, 1.1);
+    txt(s, t, { x: 6.35, y: y + 0.08, w: 3.0, h: 0.38, fontSize: 15, bold: true, color: cor });
+    txt(s, d, { x: 6.35, y: y + 0.48, w: 3.0, h: 0.55, fontSize: 12 });
+  });
+}
+{
+  const s = novo("aplres", "Resultado 1: toda técnica tem um limiar", P3, "0:45",
+    "Primeiro resultado. Cada gráfico é uma técnica, e cada linha uma base. Acima de zero a técnica ajudaria; abaixo, " +
+    "atrapalha. Em azul, as imagens pequenas: o dano começa cedo e cresce rápido; no gaussiano, despenca até menos " +
+    "oitenta pontos. Nas imagens grandes, as redes aguentam doses maiores, mas todas as técnicas acabam prejudicando, " +
+    "inclusive as que só adicionam detalhe, como o aguçamento, e as que só redistribuem o brilho, como a equalização.");
+  img(s, ART("curvas_dose.png"), 0.5, 1.42, 9.0, 4.55, "Curvas dose-resposta de seis técnicas nas três bases");
+  mensagem(s, "Em 32 px, nenhuma dose de nenhuma técnica melhorou a rede. Todas pioram a partir de algum ponto.", 6.07, 0.6);
+}
+{
+  const s = novo("aplres", "Resultado 2: o mapa dos limiares", P3, "0:50",
+    "Este mapa resume os limiares: cada linha é uma técnica, cada coluna uma rede, e o número é a dose em que a rede " +
+    "perde um ponto. O verde indica que existe uma janela: a técnica cumpre o que promete, por exemplo dez por cento " +
+    "mais nitidez, antes de prejudicar a rede. Repare na linha do gaussiano: o limiar fica em torno de meio pixel " +
+    "em praticamente todas as colunas, das redes pequenas às grandes. Em 224 pixels há janela para o aguçamento leve; " +
+    "na mediana, quase nunca, porque o menor filtro possível já custa mais de um ponto.");
+  img(s, FIG("p_janelas_operacionais.png"), 0.5, 1.42, 9.0, 3.6, "Limiar de dano e janela operacional por técnica e rede");
+  [["~0,5 px", "limiar do desfoque em todas as 12 redes"], ["verde", "a técnica cumpre o que promete antes de prejudicar"],
+    ["mediana", "o menor filtro (k = 3) já passa do limiar"]].forEach(([n, d], i) => {
+    const x = 0.5 + i * 3.05;
+    card(s, x, 5.15, 2.85, 1.5);
+    txt(s, n, { x: x + 0.15, y: 5.22, w: 2.55, h: 0.5, fontSize: 20, bold: true, color: C.accent3 });
+    txt(s, d, { x: x + 0.15, y: 5.72, w: 2.55, h: 0.85, fontSize: 13 });
+  });
+}
+{
+  const s = novo("aplres", "Resultado 3: aguçar parecia ajudar, mas era ilusão", P3, "0:50",
+    "No Imagenette, deixar a imagem levemente mais nítida aumentou o acerto nas sete redes, até 2,7 pontos. Parecia a " +
+    "exceção. Mas o Imagenette tem só dez classes, e a rede escolhe entre mil. Quando olhamos só a escolha entre as dez, " +
+    "as barras verdes, o ganho some: todo ele veio de imagens que a rede chamava de uma classe vizinha fora da prova, " +
+    "como outra raça de cachorro. Pegamos as mesmas dez classes dentro do ImageNet completo, e nenhuma rede ganhou. No " +
+    "ImageNet inteiro, a mesma dose custa até 1,5 ponto. E o CLAHE, exceção apontada pela revisão, só piorou.");
+  img(s, FIG("g_hormese.png"), 0.4, 1.45, 5.7, 4.55, "Ganho com nitidez leve: 1000 classes contra 10 classes");
+  card(s, 6.3, 1.5, 3.2, 2.15);
+  txt(s, "100% do ganho", { x: 6.45, y: 1.58, w: 2.9, h: 0.5, fontSize: 22, bold: true, color: C.accent2 });
+  txt(s, "veio de imagens que a rede chamava de uma classe vizinha, fora da prova", { x: 6.45, y: 2.1, w: 2.95, h: 1.45, fontSize: 13 });
+  card(s, 6.3, 3.85, 3.2, 2.15, C.accent3);
+  txt(s, "No ImageNet", { x: 6.45, y: 3.93, w: 2.9, h: 0.5, fontSize: 20, bold: true, color: C.background1 });
+  txt(s, "mesmas classes: nenhum ganho significativo. Base inteira: custa até 1,5 p.p.", { x: 6.45, y: 4.43, w: 2.95, h: 1.5, fontSize: 13, color: C.background1 });
+  mensagem(s, "O jeito de medir pode criar um ganho que não existe. E o CLAHE, exceção da revisão, só piorou.", 6.12, 0.55);
+}
+{
+  const s = novo("aplres", "Resultado 4: bonito para nós × bom para a rede", P3, "0:40",
+    "E a qualidade que nós percebemos? Medimos com o BRISQUE, uma métrica automática de qualidade visual. Cada ponto " +
+    "é uma dose, e o canto de cima à direita seria melhor para as pessoas e para a rede ao mesmo tempo. Em imagens " +
+    "pequenas, a qualidade visual só sobe às custas da rede. Em imagens grandes, o aguçamento leve melhora a qualidade " +
+    "visual quase sem custo: no ImageNet, dezesseis por cento melhor no BRISQUE, perdendo só 0,1 ponto.");
+  img(s, FIG("p_tradeoff_brisque.png"), 0.5, 1.45, 9.0, 2.5, "Qualidade perceptual (BRISQUE) contra acurácia");
+  [["32 px", "a qualidade visual só melhora às custas da rede", C.accent2], ["Imagenette", "o aguçamento leve melhora os dois (artefato visto antes)", C.accent4],
+    ["ImageNet", "aguçamento leve: BRISQUE 16% melhor, custando 0,1 p.p.", C.accent3]].forEach(([t, d, cor], i) => {
+    const x = 0.5 + i * 3.05;
+    card(s, x, 4.15, 2.85, 1.75);
+    txt(s, t, { x: x + 0.15, y: 4.23, w: 2.55, h: 0.45, fontSize: 18, bold: true, color: cor });
+    txt(s, d, { x: x + 0.15, y: 4.7, w: 2.55, h: 1.1, fontSize: 13 });
+  });
+  mensagem(s, "Em alta resolução existe uma faixa de aguçamento neutra para a rede; em baixa, não.", 6.07, 0.6);
+}
+{
+  const s = novo("aplres", "Resultado 5: qual frequência a rede usa", P3, "0:40",
+    "Com o oráculo, tiramos uma faixa de frequência por vez e medimos o estrago. Nas imagens pequenas, qualquer faixa " +
+    "custa pouco. Nas grandes, quase tudo está nos graves: tirar a faixa mais baixa derruba de 30 a 64 pontos. O ViT, " +
+    "a linha cinza escura, depende quase só dela, e é por isso que ele aguenta melhor o desfoque, que mexe nos agudos.");
+  img(s, ART("bandas_criticas.png"), 0.5, 1.45, 9.0, 2.46, "Queda de acerto ao remover cada faixa de frequência");
+  [["32 px", "qualquer faixa custa pouco (4–7 p.p.): a rede usa um pouco de tudo", C.accent1],
+    ["224 px", "quase tudo nos graves: tirar a faixa mais baixa custa 30–64 p.p.", C.accent2],
+    ["ViT", "depende quase só dos graves: aguenta melhor o desfoque", C.text2]].forEach(([t, d, cor], i) => {
+    const x = 0.5 + i * 3.05;
+    card(s, x, 4.1, 2.85, 1.85);
+    txt(s, t, { x: x + 0.15, y: 4.18, w: 2.55, h: 0.45, fontSize: 20, bold: true, color: cor });
+    txt(s, d, { x: x + 0.15, y: 4.68, w: 2.55, h: 1.2, fontSize: 13 });
+  });
+  mensagem(s, "A frequência que importa depende da resolução e da arquitetura (H3).", 6.12, 0.55);
+}
+{
+  const s = novo("aplres", "Resultado 6: quem aguenta mais", P3, "0:40",
+    "Comparando as redes pela queda média em todas as doses: no ImageNet, o ViT é o mais robusto, perdendo em média " +
+    "três pontos, seguido da ConvNeXt; a VGG e as ResNets são as que mais sofrem. Interessante que a arquitetura " +
+    "importa mais que o rótulo: a ConvNeXt, que é uma CNN moderna, fica perto do ViT, e o Swin, que é transformer, " +
+    "fica perto das CNNs.");
+  img(s, ART("robustez_pub.png"), 0.5, 1.45, 9.0, 2.75, "Queda média de acerto por rede");
+  card(s, 0.5, 4.4, 4.4, 1.55, C.accent3);
+  txt(s, "Mais robustos", { x: 0.65, y: 4.48, w: 4, h: 0.4, fontSize: 17, bold: true, color: C.background1 });
+  txt(s, "ViT (3,0 p.p.) e ConvNeXt (4,2) no ImageNet", { x: 0.65, y: 4.92, w: 4.1, h: 0.9, fontSize: 14, color: C.background1 });
+  card(s, 5.1, 4.4, 4.4, 1.55, C.accent2);
+  txt(s, "Mais frágeis", { x: 5.25, y: 4.48, w: 4, h: 0.4, fontSize: 17, bold: true, color: C.background1 });
+  txt(s, "VGG-16 (6,3 p.p.) e ResNets (5,4–5,5)", { x: 5.25, y: 4.92, w: 4.1, h: 0.9, fontSize: 14, color: C.background1 });
+  mensagem(s, "A arquitetura importa mais que o rótulo: ConvNeXt (CNN) fica perto do ViT; Swin (transformer), das CNNs.", 6.12, 0.55);
+}
+{
+  const s = novo("aplres", "Resultado 7: no JPEG, quem muda a decisão é a cor", P3, "0:40",
+    "O JPEG normalmente guarda a cor com metade da resolução, porque o olho quase não nota: é a subamostragem 4:2:0. " +
+    "Ampliado, dá para ver o vermelho do telhado vazando no céu. No gráfico, a linha azul é o JPEG padrão e a laranja " +
+    "guarda a cor inteira, o 4:4:4. Mesmo na qualidade 100, onde ninguém vê diferença, o padrão já custa até 0,6 ponto " +
+    "no ImageNet, e o 4:4:4 praticamente nada. É uma melhoria de graça para quem guarda imagens para uma rede.");
+  [["jpeg_original_zoom.png", "original"], ["jpeg_jpeg_q20.png", "4:2:0 (padrão)"], ["jpeg_jpeg444_q20.png", "4:4:4 (cor inteira)"]].forEach(([f, t], i) => {
+    const x = 0.5 + i * 1.8;
+    img(s, FIG(f), x, 1.45, 1.65, 1.65, t);
+    txt(s, t, { x: x - 0.1, y: 3.13, w: 1.85, h: 0.3, fontSize: 12, bold: true, color: C.text2, align: "center" });
+  });
+  fonte(s, "Zoom 6×, qualidade 20 (para ficar visível)", 3.45);
+  card(s, 5.95, 1.45, 3.55, 2.2);
+  txt(s, "Na qualidade 100", { x: 6.1, y: 1.53, w: 3.3, h: 0.4, fontSize: 16, bold: true, color: C.accent3 });
+  txt(s, [{ text: "4:2:0: até −0,6 p.p.", options: { color: C.accent2, bold: true, breakLine: true } },
+    { text: "4:4:4: ≈ 0", options: { color: C.accent3, bold: true, breakLine: true } },
+    { text: "Invisível para o olho, não para a rede.", options: {} }], { x: 6.1, y: 1.95, w: 3.3, h: 1.6, fontSize: 15, paraSpaceAfter: 5 });
+  img(s, ART("jpeg_cor.png"), 0.5, 3.75, 9.0, 2.3, "JPEG 4:2:0 contra 4:4:4 nas três bases");
+  mensagem(s, "Dica de graça: salve com a cor inteira (4:4:4).", 6.17, 0.5);
+}
+{
+  const s = novo("aplres", "Resultado 8: re-treinar a rede resolve?", P3, "0:45",
+    "E se re-treinarmos a rede com as imagens processadas? Depende. No aguçamento e no desfoque, sim: a rede só estava " +
+    "estranhando as imagens. No desfoque, só reajustar as estatísticas internas da rede, sem treinar nada, já leva o " +
+    "acerto de 39 para 85 por cento. Já no JPEG forte e na mediana, a informação foi jogada fora: mesmo re-treinando, " +
+    "falta até 13 pontos. Consequência prática: se precisa desfocar ou aguçar, re-treine; se precisa comprimir muito, " +
+    "re-treinar ajuda pouco.");
+  img(s, FIG("g_retreino.png"), 0.4, 1.45, 6.0, 4.6, "Acerto da rede original, reajustada e re-treinada");
+  card(s, 6.6, 1.5, 2.9, 2.2);
+  txt(s, "Só estranhamento", { x: 6.75, y: 1.58, w: 2.6, h: 0.4, fontSize: 16, bold: true, color: C.accent3 });
+  txt(s, "aguçamento e desfoque: re-treinando, volta quase tudo", { x: 6.75, y: 2.0, w: 2.65, h: 1.6, fontSize: 13 });
+  card(s, 6.6, 3.85, 2.9, 2.2);
+  txt(s, "Informação perdida", { x: 6.75, y: 3.93, w: 2.6, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
+  txt(s, "JPEG forte e mediana: mesmo re-treinando, falta até 13 p.p.", { x: 6.75, y: 4.35, w: 2.65, h: 1.6, fontSize: 13 });
+  mensagem(s, "Desfoque e aguçamento são estranhamento; JPEG forte e mediana destroem informação (H4).", 6.12, 0.55);
+}
+{
+  const s = novo("artres", "Resultado: melhor que as métricas conhecidas", P3, "0:40",
     "Em escala, de forma justa: a fórmula prevê cada técnica sem tê-la visto, e as outras métricas recebem o mesmo tipo " +
     "de ajuste. O R ao quadrado mede quanto da variação conseguimos explicar: zero é nada, um é tudo. O parâmetro da " +
     "técnica explica menos da metade; o PSNR, quase nada. O IRE chega a 0,91, acima do LPIPS, que é uma métrica de " +
@@ -897,7 +907,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "IRE: R² 0,86–0,91 nas três bases. Parâmetro da técnica: 0,24–0,48. PSNR: ≤ 0,14.", 6.28, 0.44);
 }
 {
-  const s = novo("art", "Resultado: técnicas novas e outras redes", P3, "0:40",
+  const s = novo("artres", "Resultado: técnicas novas e outras redes", P3, "0:40",
     "Cada ponto deste gráfico é uma técnica, numa dose, numa rede, prevista sem a técnica no ajuste: quanto mais perto " +
     "da diagonal, melhor. Nas seis técnicas escolhidas depois, que a fórmula nunca viu, o R² foi de 0,97, 0,81 e 0,82. " +
     "Entre redes, a ordem das condições transfere bem, mas a escala não: o ViT é mais robusto que a média. Medindo um " +
@@ -912,7 +922,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "A fórmula funciona em técnicas que nunca viu e se adapta a uma rede nova com um único número.", 6.2, 0.5);
 }
 {
-  const s = novo("art", "Dose segura, sem rodar a rede", P3, "0:50",
+  const s = novo("artres", "Dose segura, sem rodar a rede", P3, "0:50",
     "Na prática: aplicamos a técnica em doses crescentes, medimos só o espectro, calculamos o risco e paramos quando ele " +
     "passa do orçamento. Como a fórmula pode errar numa técnica nova, usamos uma margem de segurança, como um elevador " +
     "para dez pessoas com a placa dizendo oito. A margem foi calibrada com predição conformal, um método estatístico que " +
@@ -937,7 +947,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "Preço da garantia: recomenda de 1/3 a 1/2 da dose realmente segura.", 6.2, 0.5);
 }
 {
-  const s = novo("art", "As hipóteses da revisão, testadas", P3, "0:35",
+  const s = novo("artres", "As hipóteses da revisão, testadas", P3, "0:35",
     "Fechando o ciclo das três entregas: as sete hipóteses que saíram da revisão. Seis foram confirmadas, e só a da " +
     "janela segura ficou parcial: em algumas técnicas existe uma faixa em que a imagem melhora sem custo, em outras não.");
   const S = { t: "Confirmada", fill: C.accent3, cor: C.background1, b: true };
@@ -955,7 +965,7 @@ divisor("art", "Artigo", "Dá para prever o dano sem rodar a rede?",
   mensagem(s, "Revisão → hipóteses → aplicação → artigo: 6 confirmadas, 1 parcial.", 6.2, 0.5);
 }
 {
-  const s = novo("art", "O que levar para casa", P3, "0:40",
+  const s = novo("artres", "O que levar para casa", P3, "0:40",
     "Para fechar, quatro lições e três limites. Em imagens limpas, não melhore a imagem sem testar. Se precisar " +
     "processar, fique abaixo do limiar ou use a dose segura. No JPEG, guarde a cor inteira. E meça a dose pelo que a " +
     "técnica faz à imagem, principalmente à fase. Os limites: não fizemos o estudo com pessoas, então 'melhorar' aqui é " +
@@ -1010,7 +1020,7 @@ function escreverRoteiro() {
     "Apresentação final de Processamento Digital de Imagens: revisão sistemática, aplicação e artigo.", "",
     `**Duração planejada:** ${mmss(total)} de fala (sem contar as perguntas).`, "",
     "| Parte | Quem | Slides | Tempo | Palavras |", "|---|---|---|---|---|"];
-  [[P1, "Abertura e revisão sistemática"], [P2, "Aplicação"], [P3, "Artigo e encerramento"]].forEach(([q, nome]) => {
+  [[P1, "Abertura e revisão sistemática"], [P2, "Aplicação e a fórmula do artigo"], [P3, "Resultados e conclusão"]].forEach(([q, nome]) => {
     const ns = roteiro.filter((r) => r.quem === q).map((r) => r.n);
     L.push(`| ${nome} | ${q} | ${Math.min(...ns)}–${Math.max(...ns)} | ${mmss(por[q])} | ${pal[q]} |`);
   });
