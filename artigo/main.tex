@@ -79,7 +79,7 @@ kamillaregosino@discente.ufg.br}
 
 %=======================================================================
 \begin{abstract}
-Pipelines de visão computacional costumam aplicar técnicas clássicas de
+\textit{Pipelines} de visão computacional costumam aplicar técnicas clássicas de
 aprimoramento --- suavização, aguçamento, equalização, compressão --- antes do
 classificador, supondo que uma imagem com menos ruído, mais nitidez ou mais
 contraste é também uma entrada melhor para a rede. Mostramos que a ``dose''
@@ -94,7 +94,7 @@ predições que saem de classes fora do subconjunto avaliado e quase desaparece
 no ImageNet completo. Propomos o Índice de Risco Espectral (IRE), um modelo de
 risco que combina energia da perturbação por anel de frequência, perturbação de
 cor e perda de coerência de fase. Em técnicas não vistas, ele prevê a taxa de
-mudança de decisão com $R^2$ de 0,86--0,91, contra 0,65--0,73 do LPIPS e
+mudança de decisão com $R^2$ de 0,86--0,91, contra 0,67--0,73 do LPIPS e
 $\le0{,}58$ do SSIM em 224 px, sob o mesmo ajuste; o parâmetro nominal atinge
 apenas 0,24--0,48. Como a queda de acurácia é limitada pela fração de decisões
 alteradas, o IRE vira um orçamento de dose; com uma margem conformal calibrada
@@ -143,13 +143,14 @@ aguçamento leve são analisados na Seção~\ref{sec:hormese}.}
 \label{fig:amostras}
 \end{figure*}
 
-Uma revisão sistemática que conduzimos sobre 29 estudos apontou três lacunas.
-A suposição raramente é testada para equalização e aguçamento, pois a evidência
-se concentra em desfoque, ruído e JPEG
+Uma revisão sistemática que conduzimos sobre 29 estudos \cite{felicio2026revisao}
+apontou quatro lacunas. A suposição raramente é testada para equalização e
+aguçamento, pois a evidência se concentra em desfoque, ruído e JPEG
 \cite{dodge2016quality,vasiljevic2016blur,hendrycks2019benchmarking}. A
 ``dose'' de uma técnica é medida pelo seu parâmetro ($\sigma$, qualidade), que
-não é comparável entre técnicas. E a hipótese espectral --- o dano decorre da
-remoção de alta frequência --- permanece qualitativa
+não é comparável entre técnicas. A queda raramente é separada em deslocamento de
+domínio e informação de fato perdida. E a hipótese espectral --- o dano decorre
+da remoção de alta frequência --- permanece qualitativa
 \cite{yin2019fourier,wang2020hfc}.
 
 \textbf{Por que não simplesmente executar a rede?} Medir o dano de uma técnica
@@ -302,7 +303,7 @@ publicadas para cada conjunto de pesos.
 \label{tab:setup}
 \setlength{\tabcolsep}{3pt}
 \footnotesize
-\begin{tabular}{@{}p{0.2\columnwidth}cc>{\raggedright\arraybackslash}p{0.5\columnwidth}@{}}
+\begin{tabular}{@{}p{0.19\columnwidth}cc>{\raggedright\arraybackslash}p{0.44\columnwidth}@{}}
 \toprule
 Base & Res. & Imagens & Modelos \\
 \midrule
@@ -493,7 +494,8 @@ parâmetros do IRE $(w,c,u,\gamma)$; orçamento $\tau$; fator conformal $c$
 
 \subsection{Deslocamento de domínio $\times$ informação perdida}
 
-Em nove condições fortes, comparamos o modelo congelado, a re-estimação apenas
+Em condições fortes (nove no CIFAR-10 e treze no Imagenette), comparamos o
+modelo congelado, a re-estimação apenas
 das estatísticas de \textit{BatchNorm} \cite{schneider2020bn} e o ajuste fino
 completo por 3 épocas (SGD, taxa $10^{-3}$), tendo como controle o mesmo ajuste
 nas imagens originais. O que o ajuste fino recupera é deslocamento de domínio;
@@ -621,8 +623,8 @@ Swin-T & +0,97 & $-0{,}05$ & +0,97 & +1,40 & +0,07 \\
 
 \subsection{A banda crítica muda com resolução e arquitetura}
 
-O oráculo (Fig.~\ref{fig:bandas}) mostra por que transformers resistem melhor
-à suavização. Em 32 px, remover qualquer anel custa 4--7\pp, com pico na
+O oráculo (Fig.~\ref{fig:bandas}) mostra por que o ViT resiste melhor à
+suavização. Em 32 px, remover qualquer anel custa 4--7\pp, com pico na
 média-alta frequência. Em 224 px quase toda a informação útil está abaixo de 0,1
 ciclo/pixel: no ImageNet-val, remover o anel mais baixo custa de 30\pp\
 (ConvNeXt-T) a 64\pp\ (ViT-B/16), enquanto a faixa crítica das ResNets em 32 px
@@ -910,6 +912,11 @@ features,'' in Advances in Neural Information Processing Systems (NeurIPS),
 and J. Gilmer, ``A Fourier perspective on model robustness in computer
 vision,'' in Advances in Neural Information Processing Systems (NeurIPS),
 2019.
+
+\bibitem{felicio2026revisao} B. A. Felicio, J. C. A. Pereira, and K. J. R. de
+Moura, ``Quando melhorar piora: uma revisão sistemática sobre a degradação de
+CNNs por pré-processamento de imagens,'' Relatório técnico, Instituto de
+Informática, Universidade Federal de Goiás, 2026.
 
 \bibitem{dodge2016quality} S. Dodge and L. Karam, ``Understanding how image
 quality affects deep neural networks,'' in Proc. 8th Int. Conf. Quality of
