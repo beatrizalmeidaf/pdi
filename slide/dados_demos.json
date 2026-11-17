@@ -1,0 +1,70 @@
+{
+ "mesmo_psnr": {
+  "hist_eq@2": {
+   "psnr": 30.8,
+   "flip": 4.0,
+   "ire": 6.7,
+   "dose": 0.2
+  },
+  "jpeg@10": {
+   "psnr": 30.5,
+   "flip": 22.3,
+   "ire": 22.0,
+   "dose": 40.0
+  },
+  "unsharp@4": {
+   "psnr": 32.4,
+   "flip": 6.7,
+   "ire": 6.0,
+   "dose": 0.75
+  },
+  "bilateral@4": {
+   "psnr": 32.5,
+   "flip": 23.0,
+   "ire": 17.7,
+   "dose": 3.0
+  }
+ },
+ "calculadora": [
+  {
+   "cond": "unsharp@4",
+   "energia": 0.0082,
+   "cor": 0.0055,
+   "estrutura": 0.0484,
+   "ire": 0.0621,
+   "p": 6.02,
+   "obs": 8.4422,
+   "psnr": 35.106
+  },
+  {
+   "cond": "hist_eq@2",
+   "energia": 0.0014,
+   "cor": 0.0004,
+   "estrutura": 0.0364,
+   "ire": 0.0382,
+   "p": 3.7434,
+   "obs": 4.8181,
+   "psnr": 32.7672
+  },
+  {
+   "cond": "bilateral@4",
+   "energia": 0.0063,
+   "cor": 0.0163,
+   "estrutura": 0.1797,
+   "ire": 0.2023,
+   "p": 18.3126,
+   "obs": 23.2065,
+   "psnr": 34.1189
+  },
+  {
+   "cond": "jpeg@10",
+   "energia": 0.0119,
+   "cor": 0.0319,
+   "estrutura": 0.1766,
+   "ire": 0.2204,
+   "p": 19.7833,
+   "obs": 21.4564,
+   "psnr": 33.211
+  }
+ ]
+}
