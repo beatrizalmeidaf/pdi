@@ -1,0 +1,18 @@
+{
+ "cifar_rotulos": [
+  "avião",
+  "carro",
+  "gato",
+  "cachorro",
+  "cavalo",
+  "navio"
+ ],
+ "verif": {
+  "dif_media": 0.04,
+  "psnr": 61.3
+ },
+ "psnr_foto": {
+  "jpeg": 33.2,
+  "eq": 32.8
+ }
+}
