@@ -5,9 +5,9 @@
 % this version has 7: one extra page at US$100, billed at registration.
 % Derived from main.tex (full 9-page version, kept as is). Cut here:
 % sample, spectral-oracle and SRI-scatter figures; techniques and
-% positioning tables; BRISQUE and resampling paragraphs; Imagenette,
-% ecological-validity and part of the conformal tables (kept as text);
-% 7 peripheral references. Q3 kept in full.
+% positioning tables; resampling paragraph; Imagenette,
+% ecological-validity and part of the conformal tables (kept as text).
+% Q3, BRISQUE and all 47 references kept.
 % "Phase coherence" renamed "spectral coherence" (rho_B also drops
 % under zero-phase linear filters; see Sec. III-B).
 % Figures: ../figuras/*_en.png. Numbers as in main.tex.
@@ -91,7 +91,8 @@ classifier benefits from the same transformations that make the image
 cleaner and sharper. There is, however, evidence that deep networks rely
 on signal components that human observers ignore --- texture, fine
 detail and energy in bands the eye does not resolve
-\cite{wang2020hfc,geirhos2019texture,yin2019fourier}. If so,
+\cite{wang2020hfc,geirhos2019texture,ilyas2019features,yin2019fourier}.
+If so,
 enhancement acts precisely on what the model uses to decide.
 
 Our thesis is that \textbf{the dose of a preprocessing step should be
@@ -167,18 +168,25 @@ images almost removes the loss \cite{vasiljevic2016blur}. ImageNet-C
 \cite{hendrycks2019benchmarking} standardized corruptions at severities
 defined by each corruption's parameter, with no comparability across
 them. These works treat the transformation as a \emph{corruption}; here
-it is an \emph{intervention} whose dose the designer chooses. Other
-lines train the preprocessing jointly with the task
-\cite{diamond2021dirty} or adapt the model at test time
-\cite{schneider2020bn}; we keep both techniques and models fixed.
+it is an \emph{intervention} whose dose the designer chooses.
+
+\textbf{Preprocessing and the task.} Denoising and compression were
+proposed as adversarial defenses \cite{liao2018hgd,dziugaite2016jpeg}; a
+related line trains the preprocessing jointly with the task
+\cite{liu2018denoising,diamond2021dirty}, and test-time adaptation
+adjusts the model to the input \cite{schneider2020bn,wang2021tent}.
+Both change the model or the enhancement; we characterize fixed
+classical techniques in front of fixed models.
 
 \textbf{Fourier and phase.} Networks rely on imperceptible high
 frequency \cite{wang2020hfc}; Yin \textit{et al.} \cite{yin2019fourier}
 analyzed corruptions through the spectrum of the perturbation, and the
 per-band perturbation energy derived from that analysis is our baseline.
-Transformers are less biased toward high frequency than CNNs
-\cite{park2022vits}, which motivates comparing architectures through
-the spectrum. That phase carries more structure than amplitude is
+Sensitivity depends on direction and band
+\cite{tsuzuku2019fourier,ortiz2020hold}, and transformers are less
+biased toward texture and high frequency than CNNs
+\cite{naseer2021intriguing,park2022vits}, which motivates comparing
+architectures through the spectrum. That phase carries more structure than amplitude is
 classical \cite{oppenheim1981phase}, and Chen \textit{et al.}
 \cite{chen2021apr} showed that CNNs over-rely on amplitude and that
 recombining amplitude and phase improves robustness. Our finding that
@@ -189,7 +197,7 @@ consistent with this line, and turns it into a calibrated predictor.
 \cite{wang2004ssim} and LPIPS \cite{zhang2018lpips} are natural
 competing predictors: if one of them predicted the damage, there would
 be no need for a dedicated formula. Video coding for machines
-\cite{duan2020vcm} and image quality assessment for machines
+\cite{duan2020vcm,le2021icm} and image quality assessment for machines
 \cite{wang2025miqa} share our premise --- the relevant quality is the
 machine's --- but design or learn the codec or the metric for it.
 Neither line predicts the damage of a new fixed technique on a given
@@ -283,7 +291,9 @@ and a higher dose crosses the BMD. We do not measure human preference:
 the \emph{stated-goal dose} is the smallest intensity at which the
 technique delivers what it promises (+10\% Sobel sharpness, $-10\%$
 Immerkær noise or +10\% RMS contrast), and the \textbf{operating window}
-is the interval [stated-goal dose, BMDL].
+is the interval [stated-goal dose, BMDL]. As an independent check we use
+BRISQUE \cite{mittal2012brisque}, a no-reference perceptual quality
+metric.
 
 \subsection{Spectral Risk Index (SRI)}
 \label{sec:sri}
@@ -327,7 +337,8 @@ $1-\mathrm{SSIM}$). For each competitor we report the better of the two.
 For a technique outside the fit, the SRI may underestimate the flip. We
 put the margin into the budget: a dose is accepted only if
 $\bar{p}\le c\,\tau$, with $c\le1$ calibrated by conformal prediction
-\cite{vovk2005conformal} with the \emph{technique} as the unit. For each
+\cite{vovk2005conformal,angelopoulos2021gentle} with the
+\emph{technique} as the unit. For each
 technique $t$, let $x^\star_{t,m}$ be the dose at which the observed
 flip of model $m$ crosses $\tau$, and $\bar{p}^{(-t)}_{t,m}$ the
 prediction of the SRI fitted without $t$. With the worst-model score,
@@ -379,6 +390,13 @@ and light blur have an operating window (stated-goal dose below the
 BMDL) on all 7 models. Median and Wiener filters have none: their
 smallest step, $k=3$, already meets the goal and already costs more than
 1\pp.
+
+\textbf{Visual improvement and the classifier.} With BRISQUE as the
+independent perceptual check, the answer depends on resolution. At
+32\,px, BRISQUE improves only once the classifier has already lost 1\pp:
+there is no free enhancement dose. At 224\,px, light sharpening improves
+BRISQUE by 16\% at a cost of 0.1\pp, a range that is neutral for the
+network; smoothing worsens both.
 
 \begin{figure}[t]
 \centering
@@ -695,7 +713,7 @@ retrain: for blur and sharpening the loss is recoverable; for strong
 JPEG and the median filter, it is not.
 
 \textbf{Limitations.} (a) ``Improving'' is operationalized by each
-technique's stated goal, not by human judgment. (b) The SRI requires one
+technique's stated goal and by BRISQUE, not by human judgment. (b) The SRI requires one
 calibration that runs the model, and a new model at least the scale
 factor; the conformal guarantee rests on few techniques and recommends
 conservative doses. (c) ImageNet-val was evaluated once (without
@@ -753,6 +771,10 @@ Bethge, F. A. Wichmann, and W. Brendel, ``ImageNet-trained CNNs are biased
 towards texture; increasing shape bias improves accuracy and robustness,''
 in \textit{Proc. ICLR}, 2019.
 
+\bibitem{ilyas2019features} A. Ilyas, S. Santurkar, D. Tsipras, L.
+Engstrom, B. Tran, and A. Madry, ``Adversarial examples are not bugs, they
+are features,'' in \textit{Proc. NeurIPS}, 2019.
+
 \bibitem{yin2019fourier} D. Yin, R. Gontijo Lopes, J. Shlens, E. D. Cubuk,
 and J. Gilmer, ``A Fourier perspective on model robustness in computer
 vision,'' in \textit{Proc. NeurIPS}, 2019.
@@ -768,6 +790,18 @@ convolutional networks,'' arXiv:1611.05760, 2016.
 ``Benchmarking neural network robustness to common corruptions and
 perturbations,'' in \textit{Proc. ICLR}, 2019.
 
+\bibitem{liao2018hgd} F. Liao, M. Liang, Y. Dong, T. Pang, X. Hu, and J.
+Zhu, ``Defense against adversarial attacks using high-level representation
+guided denoiser,'' in \textit{Proc. CVPR}, 2018.
+
+\bibitem{dziugaite2016jpeg} G. K. Dziugaite, Z. Ghahramani, and D. M. Roy,
+``A study of the effect of JPG compression on adversarial images,''
+arXiv:1608.00853, 2016.
+
+\bibitem{liu2018denoising} D. Liu, B. Wen, X. Liu, Z. Wang, and T. S.
+Huang, ``When image denoising meets high-level vision tasks: A deep
+learning approach,'' in \textit{Proc. IJCAI}, 2018.
+
 \bibitem{diamond2021dirty} S. Diamond, V. Sitzmann, F. Julca-Aguilar, S.
 Boyd, G. Wetzstein, and F. Heide, ``Dirty pixels: Towards end-to-end image
 processing and perception,'' \textit{ACM Trans. Graph.}, vol. 40, no. 3,
@@ -776,6 +810,23 @@ processing and perception,'' \textit{ACM Trans. Graph.}, vol. 40, no. 3,
 \bibitem{schneider2020bn} S. Schneider, E. Rusak, L. Eck, O. Bringmann, W.
 Brendel, and M. Bethge, ``Improving robustness against common corruptions
 by covariate shift adaptation,'' in \textit{Proc. NeurIPS}, 2020.
+
+\bibitem{wang2021tent} D. Wang, E. Shelhamer, S. Liu, B. Olshausen, and
+T. Darrell, ``Tent: Fully test-time adaptation by entropy minimization,''
+in \textit{Proc. ICLR}, 2021.
+
+\bibitem{tsuzuku2019fourier} Y. Tsuzuku and I. Sato, ``On the structural
+sensitivity of deep convolutional networks to the directions of Fourier
+basis functions,'' in \textit{Proc. CVPR}, 2019.
+
+\bibitem{ortiz2020hold} G. Ortiz-Jiménez, A. Modas, S.-M.
+Moosavi-Dezfooli, and P. Frossard, ``Hold me tight! Influence of
+discriminative features on deep network boundaries,'' in \textit{Proc.
+NeurIPS}, 2020.
+
+\bibitem{naseer2021intriguing} M. Naseer, K. Ranasinghe, S. Khan, M.
+Hayat, F. S. Khan, and M.-H. Yang, ``Intriguing properties of vision
+transformers,'' in \textit{Proc. NeurIPS}, 2021.
 
 \bibitem{park2022vits} N. Park and S. Kim, ``How do vision transformers
 work?'' in \textit{Proc. ICLR}, 2022.
@@ -801,6 +852,10 @@ metric,'' in \textit{Proc. CVPR}, 2018.
 ``Video coding for machines: A paradigm of collaborative compression and
 intelligent analytics,'' \textit{IEEE Trans. Image Process.}, vol. 29,
 pp. 8680--8695, 2020.
+
+\bibitem{le2021icm} N. Le, H. Zhang, F. Cricri, R. Ghaznavi-Youvalari,
+and E. Rahtu, ``Image coding for machines: An end-to-end learned
+approach,'' in \textit{Proc. ICASSP}, 2021.
 
 \bibitem{wang2025miqa} X. Wang, Y. Zhang, and W. Lin, ``Image quality
 assessment for machines: Paradigm, large-scale database, and models,''
@@ -874,8 +929,17 @@ daily intakes,'' \textit{Fundam. Appl. Toxicol.}, vol. 4, no. 5, pp.
 \bibitem{efron1993bootstrap} B. Efron and R. J. Tibshirani, \textit{An
 Introduction to the Bootstrap}. Chapman \& Hall, 1993.
 
+\bibitem{mittal2012brisque} A. Mittal, A. K. Moorthy, and A. C. Bovik,
+``No-reference image quality assessment in the spatial domain,''
+\textit{IEEE Trans. Image Process.}, vol. 21, no. 12, pp. 4695--4708,
+2012.
+
 \bibitem{vovk2005conformal} V. Vovk, A. Gammerman, and G. Shafer,
 \textit{Algorithmic Learning in a Random World}. Springer, 2005.
+
+\bibitem{angelopoulos2021gentle} A. N. Angelopoulos and S. Bates, ``A
+gentle introduction to conformal prediction and distribution-free
+uncertainty quantification,'' arXiv:2107.07511, 2021.
 
 \bibitem{perona1990diffusion} P. Perona and J. Malik, ``Scale-space and
 edge detection using anisotropic diffusion,'' \textit{IEEE Trans. Pattern
