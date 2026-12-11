@@ -1,12 +1,13 @@
 %=======================================================================
 % IJCNN 2027 SUBMISSION version (English, A4, IEEEtran conference).
 % Double-blind: no author names, no identifying links.
-% Limit: 6 pages INCLUDING references (IJCNN 2027 author instructions).
+% Limit: 6 pages INCLUDING references (IJCNN 2027 author instructions);
+% this version has 7: one extra page at US$100, billed at registration.
 % Derived from main.tex (full 9-page version, kept as is). Cut here:
-% Q3 (domain shift vs. lost information); sample, spectral-oracle and
-% SRI-scatter figures; techniques and positioning tables; BRISQUE and
-% resampling paragraphs; Imagenette, ecological-validity and part of the
-% conformal tables (kept as text); 7 peripheral references.
+% sample, spectral-oracle and SRI-scatter figures; techniques and
+% positioning tables; BRISQUE and resampling paragraphs; Imagenette,
+% ecological-validity and part of the conformal tables (kept as text);
+% 7 peripheral references. Q3 kept in full.
 % "Phase coherence" renamed "spectral coherence" (rho_B also drops
 % under zero-phase linear filters; see Sec. III-B).
 % Figures: ../figuras/*_en.png. Numbers as in main.tex.
@@ -108,15 +109,16 @@ profile} --- which bands, which kind of change (energy or structure) and
 which channels the network is sensitive to --- that separates residual
 CNNs, modern CNNs and vision transformers (Section~\ref{sec:profile}).
 
-The literature leaves four gaps: the assumption is rarely tested for
+The literature leaves five gaps: the assumption is rarely tested for
 equalization and sharpening, since the evidence concentrates on blur,
 noise and JPEG
 \cite{dodge2016quality,vasiljevic2016blur,hendrycks2019benchmarking};
 the ``dose'' is each technique's parameter ($\sigma$, quality), not
 comparable across techniques; the spectral hypothesis --- damage comes
 from removing high frequencies --- remains qualitative
-\cite{yin2019fourier,wang2020hfc}; and no work predicts the damage of an
-untested technique or gives it an operating limit.
+\cite{yin2019fourier,wang2020hfc}; the drop is rarely split into domain
+shift and genuinely lost information; and no work predicts the damage of
+an untested technique or gives it an operating limit.
 
 \textbf{Why not simply run the network?} Calibrating the SRI requires
 running it once per model, and the network's own feature distance
@@ -131,10 +133,11 @@ technique or dose for a calibrated model is screened without labels or a
 new sweep, and the risk decomposes into structure, energy and color,
 which tells why a technique hurts (e.g., JPEG chroma subsampling).
 
-We answer two questions with frozen models: \textbf{(Q1)} from which
+We answer three questions with frozen models: \textbf{(Q1)} from which
 dose does each technique hurt the classifier, and does any dose help?
 \textbf{(Q2)} is the damage predictable from what the technique does to
-the spectrum? Our contributions are:
+the spectrum? \textbf{(Q3)} is the loss domain shift or destroyed
+information? Our contributions are:
 \begin{enumerate}
 \item \textbf{Damage thresholds for 14 techniques on 12 models}, with
 paired-bootstrap confidence intervals: a Gaussian blur of about half a
@@ -218,8 +221,9 @@ transformers (ViT-B/16 \cite{dosovitskiy2021vit}, Swin-T
 \cite{liu2021swin}), with top-1 70--82\%. \textbf{Imagenette}
 \cite{howard2019imagenette} (10 ImageNet classes, 2000 images per seed,
 accuracy over all 1000 classes, same seven models) is used only to
-diagnose an evaluation artifact (Section~\ref{sec:hormesis}) and for the
-test at the original resolution (Section~\ref{sec:ecological}).
+diagnose an evaluation artifact (Section~\ref{sec:hormesis}), for
+adaptation (Q3) and for the test at the original resolution
+(Section~\ref{sec:ecological}).
 
 The 14 techniques are global histogram equalization (blend $\alpha$),
 CLAHE \cite{zuiderveld1994clahe} (clip 1--8) and blended CLAHE
@@ -346,6 +350,15 @@ across such different families is a strong assumption, we also read $c$
 as the worst-case under-prediction over the known techniques, and test
 whether techniques chosen \emph{after} calibration fall inside it
 (Section~\ref{sec:safe}).
+
+\subsection{Domain shift vs.\ lost information}
+
+Under strong conditions (nine on CIFAR-10 and thirteen on Imagenette), we
+compare the frozen model, re-estimating only the \textit{BatchNorm}
+statistics \cite{schneider2020bn} and full fine-tuning for 3 epochs (SGD,
+learning rate $10^{-3}$), using the same fine-tuning on the original
+images as the control. What fine-tuning recovers is domain shift; what
+remains is lost information.
 
 %=======================================================================
 \section{Results}
@@ -621,6 +634,50 @@ and errs on the safe side (10--16\% overprediction). The weights came
 from a calibration sweep that included these techniques, so this tests
 the change of protocol, not unseen techniques.
 
+\subsection{Domain shift or lost information? (Q3)}
+
+Table~\ref{tab:e4} separates the two causes. \textbf{Sharpening and light
+blur are domain shift}: after retraining, the model returns to within
+$\le1.2$\pp\ of the original under sharpening, and for the Gaussian with
+$\sigma=1$ at 32\,px merely re-estimating \textit{BatchNorm}, without
+touching any weight, takes accuracy from 39.3\% to 85.1\%. \textbf{Strong
+JPEG, median and Wiener destroy information}: even after retraining they
+remain 6.5--12.9\pp\ below at 32\,px. For JPEG, \textit{BatchNorm}
+recovers nothing and fine-tuning recovers about half, a sign of a shift
+that first- and second-order statistics do not reach. At 224\,px all
+gaps are smaller (0.4--3.8\pp) and sharpening is again almost fully
+recoverable, but the strongest blur ($\sigma=3$) leaves the largest gap:
+at that dose, blur also destroys information.
+
+\begin{table}[t]
+\centering
+\caption{Accuracy (\%) under increasing adaptation (mean of 5 models on
+CIFAR-10 and 7 on Imagenette, 3 seeds; std.\ $\le1.3$\pp). Original:
+93.8\% and 99.6\% (Imagenette, 10 classes).}
+\label{tab:e4}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condition & Frozen & BN only & Fine-tune & Gap (pp) \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{CIFAR-10 (32 px)}} \\
+Unsharp 1.0 & 91.6 & 90.3 & 93.0 & 0.9 \\
+Laplacian 0.5 & 85.4 & 89.5 & 92.7 & 1.2 \\
+Gaussian $\sigma=1$ & 39.3 & 85.1 & 89.5 & 4.4 \\
+Median $k=3$ & 80.8 & 83.4 & 87.4 & 6.5 \\
+Wiener $k=5$ & 73.5 & 83.1 & 87.2 & 6.7 \\
+JPEG $q=30$ & 68.5 & 67.8 & 80.9 & \textbf{12.9} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Imagenette (224 px)}} \\
+Unsharp 3.0 & 99.2 & 98.9 & 99.3 & 0.4 \\
+JPEG $q=10$ & 95.7 & 93.3 & 97.5 & 2.2 \\
+Median $k=9$ & 90.4 & 94.1 & 96.7 & 3.0 \\
+Gaussian $\sigma=3$ & 89.2 & 89.4 & 95.8 & 3.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 %=======================================================================
 \section{Discussion and Limitations}
 \label{sec:discussion}
@@ -633,7 +690,9 @@ If a technique is needed for another reason (visualization, storage),
 use a dose below the BMDL or, for a new technique on a calibrated model,
 the SRI dose with margin as a screening step, confirmed afterwards on
 the model. (iii) For JPEG, disable chroma subsampling before lowering
-the quality.
+the quality. (iv) If the preprocessing is strong and unavoidable,
+retrain: for blur and sharpening the loss is recoverable; for strong
+JPEG and the median filter, it is not.
 
 \textbf{Limitations.} (a) ``Improving'' is operationalized by each
 technique's stated goal, not by human judgment. (b) The SRI requires one
