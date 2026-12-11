@@ -4,7 +4,7 @@
 % Limit: 6 pages INCLUDING references (IJCNN 2027 author instructions);
 % this version has 7: one extra page at US$100, billed at registration.
 % Derived from main.tex (full 9-page version, kept as is). Cut here:
-% sample, spectral-oracle and SRI-scatter figures; techniques and
+% sample and SRI-scatter figures; techniques and
 % positioning tables; resampling paragraph; Imagenette,
 % ecological-validity and part of the conformal tables (kept as text).
 % Q3, BRISQUE and all 47 references kept.
@@ -454,12 +454,20 @@ like a gain when the competitors are outside the evaluation.
 \subsection{The spectrum predicts damage; the nominal parameter does not (Q2)}
 
 \textbf{Where the information lies.} A spectral oracle --- an ideal
-filter that removes one frequency ring at a time --- shows where each
-network's information lies. At 32\,px, removing any ring costs a few
+filter that removes one frequency ring at a time (Fig.~\ref{fig:bands})
+--- shows where each network's information lies. At 32\,px, removing any ring costs a few
 points, with a peak at mid-high frequency. At 224\,px almost all useful
 information lies below 0.1 cycle/pixel: removing the lowest ring costs
 from 30\pp\ (ConvNeXt-T) to 64\pp\ (ViT-B/16), while every other ring
 costs little.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{bandas_criticas_en.png}
+\caption{Spectral oracle: accuracy change when an ideal filter removes
+one frequency ring at a time.}
+\label{fig:bands}
+\end{figure}
 
 Table~\ref{tab:predictors} compares the predictors on the same target
 and protocol. \textbf{The way the literature reports the dose does not
