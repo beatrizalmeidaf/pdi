@@ -79,6 +79,43 @@ FAMILIES = {"gaussian": "smooth", "median": "smooth", "wiener": "smooth", "bilat
             "unsharp": "sharp", "laplacian": "sharp", "jpeg": "jpeg", "jpeg444": "jpeg"}
 
 
+def curvas_impressao():
+    """Dose-resposta para impressão (IJCNN, 6 páginas): gerada no tamanho final (3.5 x 2.45 in, incluída com
+    width=\\columnwidth, sem redução) e com fontes de 7-8 pt. O parâmetro da dose vai no título do painel e o
+    rótulo do eixo y aparece uma vez, para que a altura não cresça em relação à versão anterior (0.8 colunas)."""
+    plt = R._style()
+    c = pd.read_csv(PUB / "conditions_main_agregado.csv")
+    fig, axes = plt.subplots(2, 2, figsize=(3.5, 2.45))
+    nomes = {"gaussian": r"Gaussian ($\sigma$)", "unsharp": "Unsharp (amount)", "laplacian": "Laplacian ($c$)",
+             "jpeg444": "JPEG 4:4:4 (100 − quality)"}
+    for ax, (t, _, _, ident) in zip(axes.flat, col.TECHS):
+        for ds, lab, cor in col.DS:
+            g = c[(c.dataset == ds) & (c.technique == t)]
+            p = g.pivot_table(index="dose", columns="model", values="delta_acc_mean") * 100
+            x = p.index.to_numpy(dtype=float)
+            if t.startswith("jpeg"):
+                x = 100 - x
+            o = np.argsort(x)
+            x, m, lo, hi = x[o], p.mean(1).to_numpy()[o], p.min(1).to_numpy()[o], p.max(1).to_numpy()[o]
+            if ident is not None or t.startswith("jpeg"):
+                x, m, lo, hi = np.r_[0, x], np.r_[0, m], np.r_[0, lo], np.r_[0, hi]
+            ax.fill_between(x, lo, hi, color=cor, alpha=0.14, lw=0)
+            ax.plot(x, m, color=cor, lw=1.4, label=lab)
+        ax.axhline(0, color=R.C["axis"], lw=0.8)
+        ax.axhline(-1, color=R.C["muted"], lw=0.6)
+        ax.set_title(nomes[t], fontsize=8, pad=2)
+        ax.tick_params(labelsize=7, pad=1)
+        ax.locator_params(axis="both", nbins=4)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Δ accuracy (pp)", fontsize=7.5, labelpad=1)
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=2, fontsize=7.5, bbox_to_anchor=(0.5, -0.01), frameon=False,
+               handlelength=1.2, columnspacing=1.0)
+    fig.tight_layout(rect=[0, 0.07, 1, 1], h_pad=0.4, w_pad=0.5)
+    fig.savefig(FIG / "curvas_dose_en.png", dpi=300)
+    plt.close(fig)
+
+
 def perfil():
     """Perfil de vulnerabilidade espectral por arquitetura (ImageNet-val).
     Esquerda: Δacc médio (todas as doses) por família; direita: fatia do IRE por componente.
@@ -91,38 +128,39 @@ def perfil():
     share = d.groupby("model")[["coerencia", "lum_media_alta", "cor"]].mean() * 100
     keys = [m for m, _ in PROFILE_MODELS]
     dmg, share = dmg.loc[keys], share.loc[keys]
-    comps = [("smooth", "coerencia", "smoothing · structure loss", R.C["s1"]),
-             ("sharp", "lum_media_alta", "sharpening · luminance energy", R.C["s2"]),
-             ("jpeg", "cor", "JPEG · color energy", R.C["s3"])]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(3.5, 2.35), sharey=True, gridspec_kw={"width_ratios": [1.15, 1]})
+    comps = [("smooth", "coerencia", "smoothing / structure", R.C["s1"]),
+             ("sharp", "lum_media_alta", "sharpening / lum. energy", R.C["s2"]),
+             ("jpeg", "cor", "JPEG / color", R.C["s3"])]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(3.5, 2.45), sharey=True, gridspec_kw={"width_ratios": [1.15, 1]})
     y = np.arange(len(keys))
     h = 0.26
     for j, (fam, _, lab, col) in enumerate(comps):
         a1.barh(y + (j - 1) * h, -dmg[fam].to_numpy(), height=h * 0.92, color=col, label=lab)
-    a1.set_yticks(y, [n for _, n in PROFILE_MODELS], fontsize=6)
+    a1.set_yticks(y, [n for _, n in PROFILE_MODELS], fontsize=7)
     a1.set_ylim(len(keys) - 0.5, -0.5)
-    a1.set_xlabel("mean accuracy loss (pp)", fontsize=6.2, labelpad=1)
-    a1.set_title("observed damage", fontsize=7, pad=3)
+    a1.set_xlabel("accuracy loss (pp)", fontsize=7, labelpad=1)
+    a1.set_title("observed damage", fontsize=8, pad=2)
     left = np.zeros(len(keys))
     for fam, key, lab, col in comps:
         v = share[key].to_numpy()
         a2.barh(y, v, left=left, color=col, height=0.7, edgecolor=R.C["surface"], linewidth=0.6)
         for i, (l, w) in enumerate(zip(left, v)):
-            if w >= 9:
-                a2.text(l + w / 2, i, f"{w:.0f}", ha="center", va="center", fontsize=5, color="white")
+            if w >= 12:
+                a2.text(l + w / 2, i, f"{w:.0f}", ha="center", va="center", fontsize=6.5, color="white")
         left += v
     a2.set_xlim(0, 100)
-    a2.set_xlabel("share of SRI risk (%)", fontsize=6.2, labelpad=1)
-    a2.set_title("SRI profile", fontsize=7, pad=3)
+    a2.set_xlabel("share of SRI risk (%)", fontsize=7, labelpad=1)
+    a2.set_title("SRI profile", fontsize=8, pad=2)
     for ax in (a1, a2):
-        ax.tick_params(axis="x", labelsize=5.5, pad=1)
+        ax.tick_params(axis="x", labelsize=6.5, pad=1)
+        ax.locator_params(axis="x", nbins=4)
         ax.grid(axis="x"), ax.grid(axis="y", visible=False)
         for yy in (2.5, 4.5):  # separadores: CNNs clássicas | CNNs modernas | transformers
             ax.axhline(yy, color=R.C["axis"], lw=0.5)
     hd, lb = a1.get_legend_handles_labels()
-    fig.legend(hd, lb, loc="lower center", ncol=3, fontsize=5.2, frameon=False, bbox_to_anchor=(0.5, -0.01),
-               handlelength=1.0, columnspacing=0.7)
-    fig.tight_layout(rect=[0, 0.07, 1, 1], w_pad=0.4)
+    fig.legend(hd, lb, loc="lower center", ncol=3, fontsize=6.5, frameon=False, bbox_to_anchor=(0.5, -0.01),
+               handlelength=0.9, handletextpad=0.4, columnspacing=0.6)
+    fig.tight_layout(rect=[0, 0.08, 1, 1], w_pad=0.4)
     fig.savefig(FIG / "perfil_arquiteturas_en.png", dpi=300)
     plt.close(fig)
 

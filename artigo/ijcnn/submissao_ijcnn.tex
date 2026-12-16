@@ -363,11 +363,9 @@ network; smoothing worsens both.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\columnwidth]{curvas_dose_en.png}
-\caption{Dose--response of four techniques. Line: mean over models (5 at
-32\,px, 7 at 224\,px); band: worst to best model; thin line: $-1$\pp. At
-224\,px thresholds are higher, except for smoothing, whose onset is
-almost the same in pixels.}
+\includegraphics[width=\columnwidth]{curvas_dose_en.png}
+\caption{Dose--response: mean over models (5 at 32\,px, 7 at 224\,px),
+band from worst to best model; thin line: $-1$\pp.}
 \label{fig:dose}
 \end{figure}
 
@@ -531,13 +529,11 @@ from training --- but it is measured on the model that will be deployed.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{perfil_arquiteturas_en.png}
-\caption{Spectral vulnerability profiles on ImageNet-val. Left: mean
-accuracy loss over all doses of smoothing (Gaussian, median, Wiener,
-bilateral), sharpening (unsharp, Laplacian) and JPEG (4:2:0 and 4:4:4).
-Right: share of the SRI risk from structure loss, mid/high luminance
-energy and color energy (mean over the 14 techniques; low-band energy
-is 0 for all). Groups: classic CNNs, modern CNNs, transformers.}
+\includegraphics[width=0.975\columnwidth]{perfil_arquiteturas_en.png}
+\caption{Profiles on ImageNet-val. Left: mean accuracy loss over all
+doses of each family. Right: share of the SRI risk by component (mean
+over the 14 techniques; low-band energy is 0). Groups: classic CNNs,
+modern CNNs, transformers.}
 \label{fig:profile}
 \end{figure}
 
