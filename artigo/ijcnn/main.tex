@@ -3,6 +3,7 @@
 % Figures: ../figuras/*_en.png (ire_decomposicao_en.png no longer used) (scripts/artigo_figuras_en.py, scripts/artigo_figuras_coluna.py).
 % Numbers checked against docs/resultados/pub/*.csv; ecological validity:
 % scripts/artigo_validade_ecologica.py -> docs/resultados/pub/validade_ecologica_*.csv
+% profile probes: scripts/artigo_sondas_perfil.py -> docs/resultados/pub/sondas_perfil_*.csv; ecological ViT: docs/resultados/pub/eco_vit/
 %=======================================================================
 \documentclass[conference,a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -72,12 +73,13 @@ techniques ($R^2$ of 0.86--0.91). At 224\,px it outperforms LPIPS and
 SSIM; at 32\,px LPIPS is slightly better. Phase-coherence loss accounts
 for most of the predictive power, and the fitted weights form a
 spectral vulnerability profile that differs by architecture: ResNets
-are hurt by added high-frequency energy, Swin and ConvNeXt by color
-distortion, and ViT depends almost only on the lowest band. With a
+are hurt by added high-frequency energy and ViT depends almost only on
+the lowest band, while a color component suggested by the weights is
+refuted by independent chroma probes. With a
 conformal margin calibrated over techniques, the SRI yields a
 conservative dose for a new technique without new classifier runs, and
 it keeps predicting the damage when the technique is applied at the
-original resolution.
+original resolution, on CNNs and ViT alike.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -118,9 +120,9 @@ turns this into a measurable object, the \emph{spectral vulnerability
 profile}: which bands, which kind of change (energy or structure) and
 which channels the network is sensitive to. The profiles separate the
 architecture families we test --- residual CNNs, modern convolutional
-networks, and vision transformers --- in ways that agree with the
-spectral oracle and with their observed robustness
-(Section~\ref{sec:profile}).
+networks, and vision transformers --- and we test them against
+synthetic probes the SRI never saw, which confirm part of the profile
+and refute another part (Section~\ref{sec:profile}).
 
 \begin{figure*}[t]
 \centering
@@ -173,8 +175,10 @@ networks is known \cite{yin2019fourier,chen2021apr}; we turn the loss of
 phase coherence into a calibrated predictor of the damage of unseen
 techniques.
 \item \textbf{Spectral vulnerability profiles} of 7 ImageNet
-architectures, read directly from the fitted SRI, that explain why ViT,
-Swin, ConvNeXt and ResNets fail under different techniques.
+architectures, read directly from the fitted SRI and tested with
+synthetic probes it never saw: the low-band reading for ViT is
+supported, the high-frequency one only partly, and the color one is
+refuted.
 \item \textbf{A dose rule with a conformal margin} calibrated with the
 technique as the unit, and practical findings: the sharpening gain on
 Imagenette is a class-subset artifact, chroma subsampling explains the
@@ -696,17 +700,24 @@ conservative; the second is what the conformal margin must cover.
 Averaging the decomposition over techniques per model gives each
 network's profile (Fig.~\ref{fig:profile}, right), which we read as a
 set of hypotheses about what each trained network relies on and check
-against evidence the SRI was not fitted to.
+against evidence the SRI was not fitted to: the spectral oracle and
+three synthetic probes, none of them among the 20 techniques, run on
+500 Imagenette images at 224\,px --- luminance-only random-phase noise
+in 0.25--0.5 cycle/pixel, Cb/Cr noise with luminance untouched, and
+Gaussian blur of Cb/Cr only (3--4 levels each; mean flip rate).
 
 \textbf{Fine detail (ResNets).} ResNet-18/50 put the largest share of
 their risk on added mid/high-frequency luminance energy (12--15\%), and
-sharpening costs them about 4\pp\ on average, 3 to 7 times more than
+sharpening costs them about 4\pp\ on average, 3 to 8 times more than
 EfficientNet-B0, ConvNeXt-T and Swin-T, which put none. Across the seven
 networks the energy share ranks the sharpening damage almost perfectly
 (Spearman $\rho=0.90$, $p=0.006$). Since the SRI was fitted to these
-flips, this is a consistency check, not an independent test: what the
-profile adds is the attribution --- the ResNets' sharpening damage is
-explained by the added energy itself, not by a loss of structure.
+flips, this is a consistency check, not an independent test. The
+high-frequency probe is independent and agrees only partly: ResNet-18 is
+the most sensitive (18.6\% flips) and ConvNeXt-T and the transformers
+the least (3.1--6.2\%), but VGG-16, with almost no energy share, is
+second (16.1\%), and the rank correlation drops to $\rho=0.56$
+($p=0.19$).
 
 \textbf{The lowest band (ViT).} ViT-B/16 is the least hurt by smoothing
 by a wide margin (5.9\pp\ versus 8--13\pp). Here the evidence is
@@ -714,19 +725,31 @@ independent of the SRI: the oracle shows that removing the lowest ring
 costs ViT 64\pp, twice as much as ConvNeXt-T, while removing any ring
 above 0.15 cycle/pixel costs it less than any other network, so ViT's information sits in
 the band that smoothing preserves --- the low-pass behavior reported
-for self-attention \cite{park2022vits}. It is not, however, the most
-robust to sharpening: it keeps a 10\% energy share and pays for it.
+for self-attention \cite{park2022vits}. The high-frequency probe agrees:
+ViT is the network least affected by pure 0.25--0.5 cycle/pixel noise
+(3.1\% flips, versus 5.2--18.6\%), although its fitted profile keeps a
+10\% energy share --- so that share reflects how its sharpening damage
+was apportioned, not a sensitivity to fine detail.
 
 \textbf{Color (Swin, ConvNeXt).} Swin-T and ConvNeXt-T have the largest
 color share (20--23\%), and Swin-T is the model most hurt by JPEG, whose
-damage at 224\,px is largely chroma subsampling. The association across
-models is weaker here ($\rho=0.57$, not significant with $n=7$), so we
-state it as a hypothesis.
+damage at 224\,px is largely chroma subsampling ($\rho=0.57$ across
+models, not significant). The chroma probes refute a color sensitivity:
+Swin-T and ConvNeXt-T are among the \emph{least} affected by chroma
+noise (6.2--7.6\% flips, versus 18.9\% for ResNet-18), and the color
+share is anti-correlated with both probes ($\rho=-0.61$ and $-0.39$).
+The color component therefore does not measure sensitivity to color; it
+most likely absorbs JPEG damage that co-occurs with chroma loss, such as
+block artifacts. Across all three probes the networks rank roughly by
+family --- classic CNNs most affected, ViT least --- which is general
+robustness rather than a band-specific profile.
 
-Two readings follow. First, the profiles explain why SRI weights do not
-transfer across models without a scale factor
-(Section~\ref{sec:safe}): networks differ in \emph{what} they are
-sensitive to, not only in how much. Second, the unit of analysis is the
+The lesson is that a component share is an attribution within a model,
+not a sensitivity that can be compared across models without an
+independent test. Two readings follow. First, the profiles explain why
+SRI weights do not transfer across models without a scale factor
+(Section~\ref{sec:safe}): networks differ in how their damage splits
+across components, not only in how much. Second, the unit of analysis is the
 trained network: ConvNeXt-T and Swin-T share torchvision's modern
 training recipe, so the profile cannot separate architecture from
 training. This is precisely what makes it useful in practice --- it is
@@ -825,7 +848,8 @@ the same resolution, but not across resolutions.
 In a real pipeline the enhancement usually runs on the sensor image,
 before resizing. We repeated 33 conditions of 8 techniques on 1{,}000
 Imagenette validation images at their original resolution (median
-shorter side 375\,px) with ResNet-50 and EfficientNet-B0, under two
+shorter side 375\,px) with ResNet-50, EfficientNet-B0 and ViT-B/16
+(three families), under two
 protocols with the same parameter value: \emph{input} (resize to 256,
 center crop 224, then apply the technique, as in the rest of the paper)
 and \emph{native} (apply the technique, then resize and crop). The SRI is
@@ -833,20 +857,23 @@ always measured on the 224\,px signal that reaches the network, against
 the clean 224\,px input, with the Imagenette weights as they were
 calibrated --- no refit.
 
-At the same parameter, the native protocol changes 28\% fewer decisions:
-downscaling (median factor 0.68) attenuates the technique. Thresholds in
-parameter units shift accordingly (Table~\ref{tab:ecological}): a
-Gaussian with $\sigma=1$ applied natively costs 5.7--6.2\pp, the same as
-$\sigma=0.75$ at the input (5.8--6.2\pp), close to what the downscaling
-factor predicts ($1\times0.68$); JPEG, which already costs 1\pp\ at quality 95 on the input,
-reaches it only at 89--93 natively. A threshold stated in parameter
-units is therefore tied to the resolution at which it was measured ---
-one more reason for Q2. The SRI, measured on what the network receives,
-follows the shift without recalibration: it drops by 20\% where the
-observed flips drop by 28\%, and its fit is the same in both protocols
-($R^2$ 0.77--0.80 vs.\ 0.79--0.80). The residual bias is on the safe side:
-in the native protocol the SRI overpredicts the flips by 10--16\%.
-Caveats: one dataset, two models, and weights from an earlier
+At the same parameter, the native protocol changes 27--33\% fewer
+decisions: downscaling (median factor 0.68) attenuates the technique.
+Thresholds in parameter units shift accordingly
+(Table~\ref{tab:ecological}): on the CNNs a Gaussian with $\sigma=1$
+applied natively costs 5.7--6.2\pp, the same as $\sigma=0.75$ at the
+input (5.8--6.2\pp), close to what the downscaling factor predicts
+($1\times0.68$); ViT, less sensitive to blur, follows the same direction
+(1.6 vs.\ 3.7\pp\ at $\sigma=1$). JPEG, which already costs 1\pp\ at
+quality 95 on the CNN input, reaches it only at 89--93 natively (ViT:
+92 vs.\ 80). A threshold stated in parameter units is therefore tied to
+the resolution at which it was measured --- one more reason for Q2. The
+SRI, measured on what the network receives, follows the shift without
+recalibration: it drops by 19--22\% where the observed flips drop by
+27--33\%, and its fit is the same in both protocols ($R^2$ 0.75--0.80
+vs.\ 0.77--0.80). The residual bias is on the safe side: in the native
+protocol the SRI overpredicts the flips by 10--16\% on the CNNs and 30\%
+on ViT. Caveats: one dataset, three models, and weights from an earlier
 300-image calibration sweep that included these techniques, so this
 tests the change of protocol, not unseen techniques (hence also the
 lower $R^2$ than in Table~\ref{tab:predictors}, measured in LOTO on the
@@ -855,7 +882,7 @@ main sweep).
 \begin{table}[t]
 \centering
 \caption{Ecological validity (Imagenette, 1{,}000 images; range over
-ResNet-50 and EfficientNet-B0). Top: 1\pp\ accuracy BMD in parameter
+ResNet-50, EfficientNet-B0 and ViT-B/16). Top: 1\pp\ accuracy BMD in parameter
 units. Bottom: SRI fit to the observed flips (33 conditions).
 ``$\le$'': the first step already exceeds the threshold.}
 \label{tab:ecological}
@@ -865,16 +892,16 @@ units. Bottom: SRI fit to the observed flips (33 conditions).
 \toprule
  & \textbf{technique at input} & \textbf{technique native} \\
 \midrule
-Gaussian $\sigma$ & $\le0.5$ & $\le0.5$--0.52 \\
+Gaussian $\sigma$ & $\le0.5$--0.57 & $\le0.5$--0.89 \\
 Unsharp amount & 1.1--1.4 & 1.6--$>3$ \\
 Laplacian $c$ & 0.30--0.82 & 0.46--0.82 \\
-CLAHE clip & $\le1$--1.4 & 1.4--2.3 \\
-JPEG quality & $\le95$ & 89--93 \\
-Median, Wiener $k$ & $\le3$ & $\le3$ \\
+CLAHE clip & $\le1$--2.1 & 1.4--2.3 \\
+JPEG quality & 92--$\le95$ & 80--93 \\
+Median, Wiener $k$ & $\le3$ & $\le3$--3.3 \\
 \midrule
-SRI $R^2$ & 0.77--0.80 & 0.79--0.80 \\
+SRI $R^2$ & 0.75--0.80 & 0.77--0.80 \\
 SRI Spearman & 0.87--0.94 & 0.85--0.92 \\
-predicted / observed flips & 0.99--1.05 & 1.10--1.16 \\
+predicted / observed flips & 0.99--1.12 & 1.10--1.30 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -946,8 +973,9 @@ The SRI requires one calibration that runs the model, and a new model
 requires at least the scale factor; the conformal guarantee rests on
 few techniques and recommends conservative doses. (c) ImageNet-val was
 evaluated once (without seeds), although with 50\,000 images the CIs are
-narrow, and the ecological-validity test uses one dataset and two
-models. (d)
+narrow, and the ecological-validity test uses one dataset and three
+models; the profile probes use 7 models, too few for significant rank
+correlations. (d)
 Ideal filters reveal the bands that matter, but do not calibrate the SRI
 at 224\,px: per unit of energy, a band filter hurts $1.6$--$1.8\times$
 more than a real technique with the same global spectrum. We tested and
@@ -978,8 +1006,8 @@ into a prediction of the damage of unseen techniques ($R^2$ of
 LPIPS at 32\,px), and, with a conformal margin, into a conservative dose
 for new techniques without new runs of the network. Its weights are also
 a readable description of the network: residual CNNs are vulnerable to
-added fine detail, modern networks to structure and color, and ViT
-mostly to what removes the lowest band. Future work includes local
+added fine detail and ViT mostly to what removes the lowest band; the
+color reading of the weights did not survive independent probes. Future work includes local
 spectral descriptors, profiles of networks trained with and without
 frequency-targeted augmentation, the medical domain, where preprocessing
 is routine, and the perceptual study with people.
