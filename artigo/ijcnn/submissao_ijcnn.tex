@@ -6,7 +6,7 @@
 % Derived from main.tex (full 9-page version, kept as is). Cut here:
 % sample, SRI-scatter and spectral-oracle figures; techniques, positioning, Imagenette,
 % ecological-validity, conformal and adaptation (Q3) tables (kept as
-% text); resampling paragraph; 6 peripheral references (41 kept).
+% text); resampling paragraph; 6 peripheral references (46 listed).
 % Profile section includes the independent probes
 % (scripts/artigo_sondas_perfil.py); ecological test with 3 models.
 % "Phase coherence" renamed "spectral coherence" (rho_B also drops
@@ -63,7 +63,7 @@ that combines per-band perturbation energy with the loss of spectral
 coherence --- the structure each band stops sharing with the original,
 which carries most of the predictive power. The SRI predicts decision
 changes on unseen techniques ($R^2$ 0.86--0.91), outperforming LPIPS
-and SSIM at 224\,px (LPIPS is slightly better at 32\,px), and its
+and SSIM at 224\,px (LPIPS leads at 32\,px) and matching DISTS, and its
 weights form a spectral vulnerability profile of each architecture:
 independent probes confirm that ViT relies almost only on the lowest
 band and refute an apparent color sensitivity of Swin and ConvNeXt.
@@ -88,8 +88,8 @@ architectures rely on different ones
 \cite{naseer2021intriguing,park2022vits}. Yet it is common to insert,
 before the network, a step that ``improves'' the input (denoising,
 sharpening, equalization, compression), assuming that what makes an
-image cleaner for us also helps the model. Enhancement may act precisely
-on what the network uses to decide.
+image cleaner for us also helps the model. Enhancement may act on
+exactly what the network uses.
 
 We therefore ask a question about the networks: which spectral
 components each trained architecture relies on, and how far a
@@ -132,17 +132,17 @@ information? Our contributions are:
 paired-bootstrap confidence intervals: a Gaussian blur of about half a
 pixel already costs 1\pp\ on every model, and no dose helps at 32\,px.
 \item \textbf{The Spectral Risk Index (SRI)}, an interpretable risk
-model validated by leaving techniques out. That phase matters for
-networks is known \cite{yin2019fourier,chen2021apr}; we show that the
+model validated by leaving techniques out. That networks are sensitive
+to the spectrum is known \cite{yin2019fourier,chen2021apr}; we show that the
 per-band loss of spectral coherence is what makes spectral measures
 predict the damage of unseen techniques.
 \item \textbf{Spectral vulnerability profiles} of 7 ImageNet
 architectures, read from the fitted SRI and checked against independent
 probes: ViT's low-band reliance is confirmed, a color reading refuted.
 \item \textbf{A dose rule with a conformal margin} calibrated with the
-technique as the unit, and practical findings: the sharpening gain on
-Imagenette is a class-subset artifact, and chroma subsampling explains
-the cost of high-quality JPEG.
+technique as the unit, and practical findings: the sharpening gain is
+a class-subset artifact, and chroma subsampling explains the cost of
+high-quality JPEG.
 \end{enumerate}
 
 %=======================================================================
@@ -176,8 +176,8 @@ amplitude \cite{oppenheim1981phase}, and CNNs over-rely on amplitude
 \cite{chen2021apr}; we turn coherence loss into a calibrated predictor.
 
 \textbf{Similarity metrics and quality for machines.} PSNR, SSIM
-\cite{wang2004ssim} and LPIPS \cite{zhang2018lpips} are the natural
-competing predictors. Coding \cite{duan2020vcm} and quality assessment
+\cite{wang2004ssim}, LPIPS \cite{zhang2018lpips} and DISTS
+\cite{ding2022dists} are the competing predictors. Coding \cite{duan2020vcm} and quality assessment
 \cite{wang2025miqa} for machines share our premise --- the relevant
 quality is the machine's --- but design or learn the codec or metric;
 neither predicts the damage of a new fixed technique on a given model
@@ -210,8 +210,8 @@ plain CNNs (ResNet-18/50 \cite{he2016resnet}, VGG-16-BN
 transformers (ViT-B/16 \cite{dosovitskiy2021vit}, Swin-T
 \cite{liu2021swin}), with top-1 70--82\%. \textbf{Imagenette}
 \cite{howard2019imagenette} (10 ImageNet classes, 2000 images per seed,
-accuracy over 1000 classes) serves Sections~\ref{sec:hormesis} and
-\ref{sec:ecological} and Q3.
+accuracy over 1000 classes) serves Sections~\ref{sec:hormesis},
+\ref{sec:profile} and \ref{sec:ecological} and Q3.
 
 The 14 techniques are global histogram equalization (blend $\alpha$),
 CLAHE \cite{zuiderveld1994clahe} (clip 1--8) and blended CLAHE
@@ -267,8 +267,7 @@ the \emph{stated-goal dose} is the smallest intensity at which the
 technique delivers what it promises (+10\% Sobel sharpness, $-10\%$
 Immerkær noise or +10\% RMS contrast), and the \textbf{operating window}
 is the interval [stated-goal dose, BMDL]. As an independent check we use
-BRISQUE \cite{mittal2012brisque}, a no-reference perceptual quality
-metric.
+BRISQUE \cite{mittal2012brisque}, a no-reference quality metric.
 
 \subsection{Spectral Risk Index (SRI)}
 \label{sec:sri}
@@ -285,9 +284,9 @@ with $w,c,u\ge0$ (the model's \emph{spectral vulnerability profile}) and
 a single exponent $\gamma$. These 38 weights and $\gamma$ are estimated
 per model by Bernoulli maximum likelihood over per-image flips
 (L-BFGS-B, $\ell_2$ regularization of $10^{-4}$). The functional form is
-fixed by the hazard assumption rather than searched, and the parameters
-are few relative to the data: each model contributes hundreds of
-thousands of image$\times$condition outcomes (millions on ImageNet-val).
+fixed by the hazard assumption, not searched, and the parameters are few
+relative to the data (over $10^5$ image$\times$condition outcomes per
+model).
 
 \textbf{Why predict the flip?} The flip needs no labels and bounds the
 accuracy: an image can only go from correct to wrong if its prediction
@@ -330,9 +329,7 @@ largest one whose mean predicted flip stays below $c\,\tau$; no
 classifier run is needed. The technique is the unit because models err
 together on the same technique (calibrating over model$\times$technique
 pairs drops the per-technique coverage to 71--79\%), at the cost of a
-small $n$ (14). Since exchangeability is a strong assumption, we also
-test techniques chosen \emph{after} calibration
-(Section~\ref{sec:safe}).
+small $n$ (14).
 
 %=======================================================================
 \section{Results}
@@ -341,9 +338,8 @@ test techniques chosen \emph{after} calibration
 
 \subsection{Every technique has a threshold, and it comes early (Q1)}
 
-All 14 techniques degrade accuracy monotonically from some dose on,
-including those that only add high frequency (sharpening) or
-redistribute intensities (equalization) --- Fig.~\ref{fig:dose}.
+All 14 techniques, even sharpening and equalization, degrade accuracy
+monotonically from some dose on (Fig.~\ref{fig:dose}).
 Resolution changes the scale of the damage (a Gaussian with $\sigma=1$
 costs 55\pp\ at 32\,px and about 6\pp\ at 224\,px) but not its onset: the
 Gaussian BMD lies at about half a pixel on all 12 models
@@ -406,9 +402,9 @@ was outside the 10 classes}: restricted to the 10 classes, the change is
 null or negative on every model ($-0.20$ to $+0.05$\pp). On the
 ImageNet-val images of the same 10 classes the gain is not significant
 on any model, and on the full ImageNet-val the same dose hurts 6 of the
-7. Light sharpening does not teach the network to discriminate better;
-it shifts probability mass between neighboring classes, which only looks
-like a gain when the competitors are outside the evaluation.
+7. Light sharpening shifts probability mass between neighboring classes,
+which only looks like a gain when the competitors are outside the
+evaluation.
 
 \subsection{The spectrum predicts damage; the nominal parameter does not (Q2)}
 
@@ -416,23 +412,24 @@ like a gain when the competitors are outside the evaluation.
 that removes one frequency ring at a time, shows that at 32\,px every
 ring matters a little (peak at mid-high frequency), while at 224\,px
 almost all useful information lies below 0.1 cycle/pixel: removing the
-lowest ring costs from 30\pp\ (ConvNeXt-T) to 64\pp\ (ViT-B/16), and
-every other ring costs little.
+lowest ring costs from 30\pp\ (ConvNeXt-T) to 64\pp\ (ViT-B/16), the
+others little.
 
 Table~\ref{tab:predictors} compares the predictors on the same target
 and protocol. \textbf{The way the literature reports the dose does not
 predict the damage}: the nominal parameter explains at most half of the
-flip variance across techniques, and PSNR almost none. \textbf{Among
-predictors that look only at the image, the SRI is the best at
-224\,px} (0.91 versus 0.67 for LPIPS on ImageNet-val), \textbf{but not
-at 32\,px}, where LPIPS is 0.04 ahead. Both observations fit the same
-picture: LPIPS is itself a distance between deep features, and feature
-distance is the ceiling (0.98--0.99). At 32\,px, where the classifier's
-information is spread across the whole spectrum, a generic feature
-distance is close to that ceiling; at 224\,px, where the information
-concentrates in the lowest band, a model fitted to the classifier's own
-profile wins by a wide margin. Giving the competitors the same link as
-the SRI does not change the ranking.
+flip variance across techniques, and PSNR almost none. \textbf{At 224\,px
+the SRI beats SSIM and LPIPS by a wide margin} (0.91 versus 0.67 for
+LPIPS on ImageNet-val), \textbf{but not at 32\,px}, where LPIPS is 0.04
+ahead: LPIPS is itself a deep-feature distance, the classifier's own
+is the ceiling (0.98--0.99), and at 32\,px, where the classifier's
+information is spread across the whole spectrum, a generic one comes
+close. Giving competitors the SRI's link does not change the
+ranking.
+\textbf{DISTS \cite{ding2022dists} matches the SRI} on single-seed
+subsets: 0.83 versus 0.84 at 224\,px (2000 Imagenette images, the seven
+ResNet-50/ViT-B networks of Section~\ref{sec:profile}; DISTS leads on
+the two original ones) and 0.84 versus 0.86 on 1000 CIFAR-10 images.
 
 \begin{table}[t]
 \centering
@@ -465,10 +462,12 @@ $R^2=0.13$, the exponent $\gamma$ brings it to 0.23, coherence loss to
 predicted/observed ratio goes from 0.15 to $\approx1$. In ridge
 regression, coherence adds 0.09--0.32 of $R^2$ on the three datasets.
 What changes the decision is not how much energy left a band, but how
-much the structure in that band stopped matching the original --- a
-result consistent with the importance of phase and amplitude--phase
-structure for networks \cite{oppenheim1981phase,chen2021apr}, here
-measured for preprocessing.
+much the structure in that band stopped matching the original, and not
+only its phase: splitting $\rho_B$ exactly into phase alignment and
+amplitude-shape similarity, on the same subsets, phase alone gives 0.79
+(32\,px) and 0.77 (224\,px), amplitude alone 0.93 and 0.81, and
+$1-\rho_B$ 0.86 and 0.84 --- CNNs over-rely on amplitude
+\cite{chen2021apr}. Two to six bands instead of three change $R^2$ by at most 0.02.
 
 \textbf{Where the risk comes from.} Since Eq.~\eqref{eq:sri} is
 additive, the risk decomposes into luminance energy, color energy and
@@ -479,10 +478,10 @@ directly: at quality 100, JPEG with chroma subsampling already costs up
 to 0.6\pp\ on ImageNet-val, while 4:4:4 costs $\approx0$. Disabling
 subsampling is a free intervention.
 
-\textbf{Where the SRI fails.} Over the 20 techniques, it overestimates
+\textbf{Where the SRI fails.} Over 20 techniques, it overestimates
 global tonal changes (up to $2.3\times$, conservative) and
 underestimates edge-preserving smoothing (bilateral, Perona--Malik
-\cite{perona1990diffusion}) by about 30\% at 224\,px, which the margin
+\cite{perona1990diffusion}) by $\approx$30\% at 224\,px, which the margin
 must cover.
 
 \subsection{Spectral vulnerability profiles across architectures}
@@ -518,14 +517,27 @@ largest color share (20--23\%), and Swin-T is the model most hurt by
 JPEG. Yet they are among the \emph{least} affected by chroma noise
 (6.2--7.6\% versus 18.9\% for ResNet-18), and the color share is
 anti-correlated with both chroma probes ($\rho=-0.61$, $-0.39$): the
-component absorbs JPEG damage that co-occurs with chroma loss, not a
-sensitivity to color.
+component absorbs JPEG damage that co-occurs with chroma loss, not color
+sensitivity.
 
 A component share is thus an attribution within a model, not a
-sensitivity comparable across models without an independent test. The
-unit of analysis is the trained network: ConvNeXt-T and Swin-T share
-torchvision's modern recipe, so the profile cannot separate architecture
-from training --- but it is measured on the model that will be deployed.
+sensitivity comparable across models without an independent test.
+
+\textbf{Modern training: less damage, same mechanism.} The ResNet and
+VGG weights use a plain recipe; ViT-B/16, Swin-T and ConvNeXt-T already
+use RandAugment or TrivialAugment, MixUp and CutMix. To vary only the
+training, we ran the sweep on 2000 Imagenette images with ResNet-50
+trained with RandAugment \cite{cubuk2020randaugment}, AugMix
+\cite{hendrycks2020augmix} and torchvision's V2 recipe, and ViT-B from
+CLIP \cite{radford2021clip} (fine-tuned) and DINOv2
+\cite{oquab2024dinov2} (linear head), whose pre-training data also
+differ. The mean loss falls from 7.3 to 4.4--6.5\pp\ (ResNet-50; not
+significant for RandAugment) and from 4.5 to 2.9--3.3\pp\ (ViT-B), but
+does not vanish. Recalibrated, the SRI still predicts unseen techniques
+($R^2$ 0.77--0.86; LPIPS 0.54--0.71) and coherence loss still dominates
+(79--85\% of the risk). ResNet-50's sensitivity to fine detail is partly
+learned: its energy share falls from 22\% to 8--13\% and its sharpening
+flips from 9.2\% to 3.9--5.3\%.
 
 \begin{figure}[t]
 \centering
@@ -545,8 +557,10 @@ modern CNNs, transformers.}
 other models, $R^2$ falls from 0.91 to 0.74 on ImageNet-val, mostly
 because ViT, with its distinct profile, is overestimated. A single scale
 factor, measured by running the target model on Gaussian blur alone,
-restores 0.84 (on ViT, from 0.35 to 0.91): a new model costs one short
-calibration run, not a full sweep.
+restores 0.84 (on ViT, from 0.35 to 0.91). It does not suffice for modern
+training: from the original ResNet-50 and ViT-B/16 to the five networks
+above, the ranking holds (0.83--0.94) but the scaled $R^2$ is only
+0.06--0.81; such networks need their own sweep.
 
 \textbf{Safe dose.} With the technique left out of the calibration
 ($\tau=1\%$), a new technique is safe on all models in only 38\%
@@ -596,8 +610,8 @@ they remain 6.5--12.9\pp\ below after fine-tuning (JPEG $q=30$ the
 most); for JPEG, \textit{BatchNorm} recovers nothing and fine-tuning
 about half, a shift that first- and second-order statistics do not
 reach. At 224\,px all gaps are smaller (unsharp 0.4, JPEG $q=10$ 2.2,
-median $k=9$ 3.0\pp), and the largest is left by the strongest blur
-($\sigma=3$, 3.8\pp): at that dose, blur also destroys information.
+median $k=9$ 3.0\pp), and the largest is left by the strongest blur ($\sigma=3$, 3.8\pp),
+which also destroys information.
 
 %=======================================================================
 \section{Discussion and Limitations}
@@ -616,13 +630,13 @@ not for strong JPEG and median filtering.
 \textbf{Limitations.} (a) ``Improving'' is operationalized by each
 technique's stated goal and by BRISQUE, not by human judgment. (b) The SRI requires one
 calibration that runs the model, and a new model at least the scale
-factor; the conformal guarantee rests on few techniques and recommends
-conservative doses. (c) ImageNet-val was evaluated once (without
-seeds), although with 50\,000 images the CIs are narrow; the
-original-resolution test uses one dataset and three models, and seven
+factor, or a full sweep if trained differently; the conformal guarantee rests on few techniques and recommends
+conservative doses. (c) ImageNet-val was evaluated once, although its 50\,000 images give
+narrow CIs; the
+original-resolution and modern-training tests use one dataset, and seven
 networks are few for significant rank correlations. (d) Global
-descriptors miss \emph{where} in the image the perturbation occurs. (e) The results hold for clean images; on genuinely degraded
-inputs, preprocessing may help.
+descriptors miss \emph{where} in the image the perturbation occurs. (e) The results hold for clean images; degraded inputs may benefit from
+preprocessing.
 
 %=======================================================================
 \section{Conclusion}
@@ -630,18 +644,16 @@ inputs, preprocessing may help.
 %=======================================================================
 
 The dose of a preprocessing step should be measured on the signal, not on
-the algorithm's parameter. Classical enhancement mostly does not make an
-image better for deep classifiers, and every technique has a threshold,
-often an early one, which the technique's parameter and PSNR do not
-predict but the spectrum of the perturbation does, above all the loss of
-spectral coherence. Calibrated once per model, the SRI turns this measure into a
-prediction of the damage of unseen techniques and, with a conformal
-margin, into a conservative dose without new runs of the network. Its
-weights describe the network, but only readings confirmed by
-independent probes should be trusted: here, ViT's reliance on the
-lowest band, not a color sensitivity of Swin and ConvNeXt. Future work
-includes local spectral descriptors, profiles of networks trained with
-and without frequency-targeted augmentation, and a perceptual study.
+the algorithm's parameter. Every classical technique has a damage threshold,
+often an early one, which its parameter and PSNR do not predict but the
+spectrum of the perturbation does, above all the loss of spectral
+coherence. Calibrated once per model, the SRI predicts the damage of
+unseen techniques and, with a conformal margin, gives a conservative dose
+without new runs of the network. Its weights describe the trained
+network, but only readings confirmed by independent probes should be
+trusted: ViT's reliance on the lowest band, not a color sensitivity of
+Swin and ConvNeXt. Future work includes local spectral descriptors and a
+perceptual study.
 
 \section*{Acknowledgment}
 
@@ -667,6 +679,13 @@ in \textit{Proc. ICLR}, 2019.
 and J. Gilmer, ``A Fourier perspective on model robustness in computer
 vision,'' in \textit{Proc. NeurIPS}, 2019.
 
+\bibitem{naseer2021intriguing} M. Naseer, K. Ranasinghe, S. Khan, M.
+Hayat, F. S. Khan, and M.-H. Yang, ``Intriguing properties of vision
+transformers,'' in \textit{Proc. NeurIPS}, 2021.
+
+\bibitem{park2022vits} N. Park and S. Kim, ``How do vision transformers
+work?'' in \textit{Proc. ICLR}, 2022.
+
 \bibitem{dodge2016quality} S. Dodge and L. Karam, ``Understanding how image
 quality affects deep neural networks,'' in \textit{Proc. QoMEX}, 2016.
 
@@ -677,6 +696,10 @@ convolutional networks,'' arXiv:1611.05760, 2016.
 \bibitem{hendrycks2019benchmarking} D. Hendrycks and T. Dietterich,
 ``Benchmarking neural network robustness to common corruptions and
 perturbations,'' in \textit{Proc. ICLR}, 2019.
+
+\bibitem{chen2021apr} G. Chen, P. Peng, L. Ma, J. Li, L. Du, and Y. Tian,
+``Amplitude-phase recombination: Rethinking robustness of convolutional
+neural networks in frequency domain,'' in \textit{Proc. ICCV}, 2021.
 
 \bibitem{liao2018hgd} F. Liao, M. Liang, Y. Dong, T. Pang, X. Hu, and J.
 Zhu, ``Defense against adversarial attacks using high-level representation
@@ -700,20 +723,9 @@ Moosavi-Dezfooli, and P. Frossard, ``Hold me tight! Influence of
 discriminative features on deep network boundaries,'' in \textit{Proc.
 NeurIPS}, 2020.
 
-\bibitem{naseer2021intriguing} M. Naseer, K. Ranasinghe, S. Khan, M.
-Hayat, F. S. Khan, and M.-H. Yang, ``Intriguing properties of vision
-transformers,'' in \textit{Proc. NeurIPS}, 2021.
-
-\bibitem{park2022vits} N. Park and S. Kim, ``How do vision transformers
-work?'' in \textit{Proc. ICLR}, 2022.
-
 \bibitem{oppenheim1981phase} A. V. Oppenheim and J. S. Lim, ``The importance
 of phase in signals,'' \textit{Proc. IEEE}, vol. 69, no. 5, pp. 529--541,
 1981.
-
-\bibitem{chen2021apr} G. Chen, P. Peng, L. Ma, J. Li, L. Du, and Y. Tian,
-``Amplitude-phase recombination: Rethinking robustness of convolutional
-neural networks in frequency domain,'' in \textit{Proc. ICCV}, 2021.
 
 \bibitem{wang2004ssim} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P.
 Simoncelli, ``Image quality assessment: From error visibility to
@@ -723,6 +735,11 @@ no. 4, pp. 600--612, 2004.
 \bibitem{zhang2018lpips} R. Zhang, P. Isola, A. A. Efros, E. Shechtman, and
 O. Wang, ``The unreasonable effectiveness of deep features as a perceptual
 metric,'' in \textit{Proc. CVPR}, 2018.
+
+\bibitem{ding2022dists} K. Ding, K. Ma, S. Wang, and E. P. Simoncelli,
+``Image quality assessment: Unifying structure and texture similarity,''
+\textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 44, no. 5,
+pp. 2567--2581, 2022.
 
 \bibitem{duan2020vcm} L.-Y. Duan, J. Liu, W. Yang, T. Huang, and W. Gao,
 ``Video coding for machines: A paradigm of collaborative compression and
@@ -812,6 +829,22 @@ Introduction to the Bootstrap}. Chapman \& Hall, 1993.
 \bibitem{perona1990diffusion} P. Perona and J. Malik, ``Scale-space and
 edge detection using anisotropic diffusion,'' \textit{IEEE Trans. Pattern
 Anal. Mach. Intell.}, vol. 12, no. 7, pp. 629--639, 1990.
+
+\bibitem{cubuk2020randaugment} E. D. Cubuk, B. Zoph, J. Shlens, and Q. V.
+Le, ``RandAugment: Practical automated data augmentation with a reduced
+search space,'' in \textit{Proc. NeurIPS}, 2020.
+
+\bibitem{hendrycks2020augmix} D. Hendrycks, N. Mu, E. D. Cubuk, B. Zoph, J.
+Gilmer, and B. Lakshminarayanan, ``AugMix: A simple data processing method
+to improve robustness and uncertainty,'' in \textit{Proc. ICLR}, 2020.
+
+\bibitem{radford2021clip} A. Radford \textit{et al.}, ``Learning
+transferable visual models from natural language supervision,'' in
+\textit{Proc. ICML}, 2021.
+
+\bibitem{oquab2024dinov2} M. Oquab \textit{et al.}, ``DINOv2: Learning
+robust visual features without supervision,'' \textit{Trans. Mach. Learn.
+Res.}, 2024.
 
 \bibitem{anthropic2026claude} Anthropic, ``Claude Opus 5.5,'' large language
 model, 2026. [Online]. Available: \url{https://www.anthropic.com/claude}

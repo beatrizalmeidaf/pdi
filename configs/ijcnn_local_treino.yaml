@@ -1,0 +1,18 @@
+# Crítica de revisor (IJCNN): os resultados valem para redes com treino moderno? Versão reduzida em CPU:
+# mesmas 300 imagens, técnicas e doses da icip_local_imagenette; arquitetura fixa, só o treino muda.
+#   ResNet-50: V1 e V2 (já em icip_local_imagenette) × RandAugment × AugMix
+#   ViT-B:     supervisionado (torchvision V1) × CLIP (ajuste fino no ImageNet) × DINOv2 (congelado, cabeça linear oficial de 4 camadas)
+#   bash scripts/run_treino_moderno.sh local
+extends: icip_local_imagenette.yaml
+run_name: ijcnn_local_treino     # o script grava em ijcnn_local_treino_{cnn,vit}
+
+datasets:
+  _replace: true
+  imagenette:
+    n_images: 300
+    models: [resnet50_ra, resnet50_augmix, vit_b_16, vit_b_16_clip, vit_b_14_dinov2]
+
+quality:
+  brisque: false
+  lpips: false                   # já medido em icip_local_imagenette (mesmas imagens e condições)
+  feature_distance: true

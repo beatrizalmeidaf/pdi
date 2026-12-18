@@ -2,6 +2,7 @@
 
 ImageNet: pesos oficiais do torchvision (V1, para bater com os números clássicos).
 CIFAR: pesos públicos de ``chenyaofo/pytorch-cifar-models`` (torch.hub).
+Treino moderno (RandAugment, AugMix, CLIP, DINOv2): timm e torch.hub.
 """
 from __future__ import annotations
 
@@ -18,6 +19,18 @@ ZOO: dict[str, dict] = {
     "convnext_tiny": dict(src="tv", fn="convnext_tiny", weights="IMAGENET1K_V1", family="cnn", domain="imagenet"),
     "vit_b_16": dict(src="tv", fn="vit_b_16", weights="IMAGENET1K_V1", family="vit", domain="imagenet"),
     "swin_t": dict(src="tv", fn="swin_t", weights="IMAGENET1K_V1", family="vit", domain="imagenet"),
+    # mesma arquitetura da resnet50, receita de treino moderna do torchvision (V2): separa arquitetura de treino
+    "resnet50_v2": dict(src="tv", fn="resnet50", weights="IMAGENET1K_V2", family="cnn", domain="imagenet"),
+    # treino moderno, arquitetura fixa (configs/ijcnn_*_treino.yaml)
+    # ResNet-50: RandAugment; AugMix (com RandAugment e perda JSD) — receitas RA e RAM do timm
+    "resnet50_ra": dict(src="timm", fn="resnet50.ra_in1k", family="cnn", domain="imagenet"),
+    "resnet50_augmix": dict(src="timm", fn="resnet50.ram_in1k", family="cnn", domain="imagenet"),
+    # ViT-B: CLIP (OpenAI, 400M pares imagem-texto) com ajuste fino no ImageNet-1k; DINOv2 congelado + cabeça linear oficial
+    # (a do torch.hub: saída das 4 últimas camadas)
+    "vit_b_16_clip": dict(src="timm", fn="vit_base_patch16_clip_224.openai_ft_in1k", family="vit", domain="imagenet",
+                          norm="clip"),
+    "vit_b_14_dinov2": dict(src="hub", repo="facebookresearch/dinov2", fn="dinov2_vitb14_lc", family="vit",
+                            domain="imagenet"),
 }
 for _ds in ("cifar10", "cifar100"):
     for _arch in ("resnet20", "resnet56", "vgg16_bn", "mobilenetv2_x1_0", "repvgg_a0"):
@@ -31,6 +44,7 @@ NORM = {
     "imagenet": ((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
     "cifar10": ((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)),
     "cifar100": ((0.5070, 0.4865, 0.4409), (0.2673, 0.2564, 0.2762)),
+    "clip": ((0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)),
 }
 
 
@@ -46,6 +60,10 @@ def build_module(name: str):
                              nn.Flatten(), nn.Linear(128, 10))
     if spec["src"] == "tv":
         return getattr(torchvision.models, spec["fn"])(weights=spec["weights"])
+    if spec["src"] == "timm":
+        import timm
+
+        return timm.create_model(spec["fn"], pretrained=True)
     return torch.hub.load(spec["repo"], spec["fn"], pretrained=True, trust_repo=True, verbose=False)
 
 
@@ -59,7 +77,7 @@ class Classifier:
         self.domain = self.spec["domain"]
         self.device = device
         self.net = (module if module is not None else build_module(name)).to(device).eval()
-        mean, std = NORM[self.domain]
+        mean, std = NORM[self.spec.get("norm", self.domain)]
         self.mean = torch.tensor(mean, device=device).view(1, 3, 1, 1)
         self.std = torch.tensor(std, device=device).view(1, 3, 1, 1)
         self._feat = None

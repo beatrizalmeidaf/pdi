@@ -1,0 +1,20 @@
+# Treino moderno × pesos do artigo, em GPU (ver artigo/ijcnn/README.md). Autossuficiente: roda também as redes de
+# referência. São as mesmas 2000 imagens do Imagenette da pub_imagenette_s0 (semente 0).
+#   pdi main --config configs/ijcnn_treino.yaml --set run_name=ijcnn_treino_completo
+extends: pub_imagenette.yaml
+run_name: ijcnn_treino
+seed: 0
+device: cuda
+n_workers: 2          # por fatia; as fatias rodam em paralelo
+batch_size: 32
+
+datasets:
+  _replace: true
+  imagenette:
+    n_images: 2000
+    models: [resnet50, resnet50_ra, resnet50_augmix, resnet50_v2, vit_b_16, vit_b_16_clip, vit_b_14_dinov2]
+
+quality:
+  brisque: false
+  lpips: true
+  feature_distance: true

@@ -1,0 +1,16 @@
+# Mesma pergunta da ijcnn_local_treino.yaml na máquina com GPU: 10 mil imagens do ImageNet-val (semente 0).
+# As referências (ResNet-50 V1 e ViT-B/16) e as medidas espectrais vêm de results/pub_imagenet.
+#   bash scripts/run_treino_moderno.sh pub
+extends: pub_imagenet.yaml
+run_name: ijcnn_pub_treino
+
+datasets:
+  _replace: true
+  imagenet_val:
+    n_images: 10000
+    models: [resnet50_v2, resnet50_ra, resnet50_augmix, vit_b_16_clip, vit_b_14_dinov2]
+
+quality:
+  brisque: false
+  lpips: false                   # já medido em pub_imagenet
+  feature_distance: true

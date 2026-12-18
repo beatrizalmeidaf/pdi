@@ -1,0 +1,20 @@
+# Testes do ICIP em CPU (versão reduzida da pub_cifar10): mesmas técnicas e doses, 1000 imagens, 5 CNNs.
+# Serve para rodar scripts/icip_medidas_extras.py e scripts/icip_analise.py sem GPU.
+#   bash scripts/run_icip.sh local
+extends: pub_cifar10.yaml
+run_name: icip_local_cifar10
+seed: 0
+device: cpu
+n_workers: 4
+batch_size: 100
+
+datasets:
+  _replace: true
+  cifar10:
+    n_images: 1000
+    models: [cifar10_resnet20, cifar10_resnet56, cifar10_vgg16_bn, cifar10_mobilenetv2_x1_0, cifar10_repvgg_a0]
+
+quality:
+  brisque: false
+  lpips: true
+  feature_distance: true
