@@ -63,11 +63,13 @@ that combines per-band perturbation energy with the loss of spectral
 coherence --- the structure each band stops sharing with the original,
 which carries most of the predictive power. The SRI predicts decision
 changes on unseen techniques ($R^2$ 0.86--0.91), outperforming LPIPS
-and SSIM at 224\,px (LPIPS leads at 32\,px) and matching DISTS, and its
+and SSIM at 224\,px (LPIPS leads at 32\,px) and matching DISTS without
+any deep network, and its
 weights form a spectral vulnerability profile of each architecture:
 independent probes confirm that ViT relies almost only on the lowest
 band and refute an apparent color sensitivity of Swin and ConvNeXt.
-With a conformal margin, the SRI yields a conservative dose for a new
+Modern training (RandAugment, AugMix, CLIP, DINOv2) reduces the damage
+but not its mechanism. With a conformal margin, the SRI yields a conservative dose for a new
 technique without running the network.
 \end{abstract}
 
@@ -95,11 +97,9 @@ We therefore ask a question about the networks: which spectral
 components each trained architecture relies on, and how far a
 preprocessing step can disturb them before decisions change. Our thesis
 is that \textbf{the dose should be measured by what the step does to
-the signal, not by the algorithm's parameter}. Measured this way ---
-above all through the loss of spectral coherence, the structure each
-frequency band shares with the original --- very different techniques
-fall on a common scale, the damage becomes predictable for untested
-techniques, and the prediction becomes a conservative dose. Fitted per
+the signal, not by the algorithm's parameter}. Measured this way, above
+all by the loss of spectral coherence, very different techniques fall
+on a common scale and their damage becomes predictable. Fitted per
 network, this risk model is a \emph{spectral vulnerability profile}
 (which bands, kind of change and channels matter), which we test with
 synthetic probes it never saw (Section~\ref{sec:profile}). The scope is
@@ -119,16 +119,18 @@ predicts better (Table~\ref{tab:predictors}). The SRI is useful
 \emph{after} calibration, where running the network is impractical:
 the camera, ISP or compression team, usually without the network or
 labels, receives a profile of 39 numbers and scores any pipeline change
-from image pairs alone, and the risk decomposes into structure, energy
+from image pairs with an FFT and no deep network (unlike LPIPS or
+DISTS), and the risk decomposes into structure, energy
 and color, which tells why a technique hurts.
 
-We answer three questions with frozen models: \textbf{(Q1)} from which
+We ask: \textbf{(Q1)} from which
 dose does each technique hurt the classifier, and does any dose help?
 \textbf{(Q2)} is the damage predictable from what the technique does to
 the spectrum? \textbf{(Q3)} is the loss domain shift or destroyed
 information? Our contributions are:
 \begin{enumerate}
-\item \textbf{Damage thresholds for 14 techniques on 12 models}, with
+\item \textbf{Damage thresholds for 14 techniques on 12 models} (plus 5
+with modern training), with
 paired-bootstrap confidence intervals: a Gaussian blur of about half a
 pixel already costs 1\pp\ on every model, and no dose helps at 32\,px.
 \item \textbf{The Spectral Risk Index (SRI)}, an interpretable risk
@@ -171,9 +173,9 @@ per-band perturbation energy derived from that analysis is our baseline.
 Sensitivity depends on direction and band
 \cite{tsuzuku2019fourier,ortiz2020hold}, and transformers are less
 biased toward texture and high frequency than CNNs
-\cite{naseer2021intriguing,park2022vits}. Phase carries more structure than
-amplitude \cite{oppenheim1981phase}, and CNNs over-rely on amplitude
-\cite{chen2021apr}; we turn coherence loss into a calibrated predictor.
+\cite{naseer2021intriguing,park2022vits}. Phase carries much of an
+image's structure \cite{oppenheim1981phase} and CNNs over-rely on
+amplitude \cite{chen2021apr}; coherence loss captures both.
 
 \textbf{Similarity metrics and quality for machines.} PSNR, SSIM
 \cite{wang2004ssim}, LPIPS \cite{zhang2018lpips} and DISTS
@@ -424,10 +426,9 @@ LPIPS on ImageNet-val), \textbf{but not at 32\,px}, where LPIPS is 0.04
 ahead: LPIPS is itself a deep-feature distance, the classifier's own
 is the ceiling (0.98--0.99), and at 32\,px, where the classifier's
 information is spread across the whole spectrum, a generic one comes
-close. Giving competitors the SRI's link does not change the
-ranking.
+close.
 \textbf{DISTS \cite{ding2022dists} matches the SRI} on single-seed
-subsets: 0.83 versus 0.84 at 224\,px (2000 Imagenette images, the seven
+subsets (not measured on ImageNet-val): 0.83 versus 0.84 at 224\,px (2000 Imagenette images, the seven
 ResNet-50/ViT-B networks of Section~\ref{sec:profile}; DISTS leads on
 the two original ones) and 0.84 versus 0.86 on 1000 CIFAR-10 images.
 
@@ -461,13 +462,14 @@ $R^2=0.13$, the exponent $\gamma$ brings it to 0.23, coherence loss to
 \textbf{0.85} and color to 0.87 --- fixing JPEG, whose
 predicted/observed ratio goes from 0.15 to $\approx1$. In ridge
 regression, coherence adds 0.09--0.32 of $R^2$ on the three datasets.
-What changes the decision is not how much energy left a band, but how
-much the structure in that band stopped matching the original, and not
-only its phase: splitting $\rho_B$ exactly into phase alignment and
-amplitude-shape similarity, on the same subsets, phase alone gives 0.79
-(32\,px) and 0.77 (224\,px), amplitude alone 0.93 and 0.81, and
-$1-\rho_B$ 0.86 and 0.84 --- CNNs over-rely on amplitude
-\cite{chen2021apr}. Two to six bands instead of three change $R^2$ by at most 0.02.
+What changes the decision is not how much energy left a band but how
+much its structure stopped matching the original, and not only its
+phase. Splitting $\rho_B$ exactly into phase alignment and
+amplitude-shape similarity (on the DISTS subsets), phase alone gives
+0.79 (32\,px) and 0.77 (224\,px), amplitude alone 0.93 and 0.81, and
+$1-\rho_B$ 0.86 and 0.84, in line with the amplitude reliance of CNNs
+\cite{chen2021apr}; we keep $\rho_B$, best at 224\,px. Two to six
+bands instead of three change $R^2$ by at most 0.02.
 
 \textbf{Where the risk comes from.} Since Eq.~\eqref{eq:sri} is
 additive, the risk decomposes into luminance energy, color energy and
@@ -475,8 +477,7 @@ structure (coherence) loss. Structure loss dominates in every technique
 (59--89\% on ImageNet-val). In JPEG 4:2:0 the color share grows with
 resolution (9\% at 32\,px, 33\% at 224\,px), and this is confirmed
 directly: at quality 100, JPEG with chroma subsampling already costs up
-to 0.6\pp\ on ImageNet-val, while 4:4:4 costs $\approx0$. Disabling
-subsampling is a free intervention.
+to 0.6\pp\ on ImageNet-val, while 4:4:4 costs $\approx0$.
 
 \textbf{Where the SRI fails.} Over 20 techniques, it overestimates
 global tonal changes (up to $2.3\times$, conservative) and
@@ -524,20 +525,20 @@ A component share is thus an attribution within a model, not a
 sensitivity comparable across models without an independent test.
 
 \textbf{Modern training: less damage, same mechanism.} The ResNet and
-VGG weights use a plain recipe; ViT-B/16, Swin-T and ConvNeXt-T already
-use RandAugment or TrivialAugment, MixUp and CutMix. To vary only the
-training, we ran the sweep on 2000 Imagenette images with ResNet-50
-trained with RandAugment \cite{cubuk2020randaugment}, AugMix
-\cite{hendrycks2020augmix} and torchvision's V2 recipe, and ViT-B from
-CLIP \cite{radford2021clip} (fine-tuned) and DINOv2
-\cite{oquab2024dinov2} (linear head), whose pre-training data also
-differ. The mean loss falls from 7.3 to 4.4--6.5\pp\ (ResNet-50; not
-significant for RandAugment) and from 4.5 to 2.9--3.3\pp\ (ViT-B), but
-does not vanish. Recalibrated, the SRI still predicts unseen techniques
-($R^2$ 0.77--0.86; LPIPS 0.54--0.71) and coherence loss still dominates
-(79--85\% of the risk). ResNet-50's sensitivity to fine detail is partly
-learned: its energy share falls from 22\% to 8--13\% and its sharpening
-flips from 9.2\% to 3.9--5.3\%.
+VGG weights use a plain recipe (ViT-B/16, Swin-T and ConvNeXt-T already
+use RandAugment or TrivialAugment, MixUp and CutMix). Varying only the
+training, on 2000 Imagenette images, we compared ResNet-50 with
+RandAugment \cite{cubuk2020randaugment}, AugMix
+\cite{hendrycks2020augmix} and torchvision's V2 recipe, and ViT-B
+pre-trained with CLIP \cite{radford2021clip} or DINOv2
+\cite{oquab2024dinov2} (also on other data). The mean loss falls from
+7.3 to 4.4--6.5\pp\ (ResNet-50; RandAugment not significant) and from
+4.5 to 2.9--3.3\pp\ (ViT-B), but does not vanish; recalibrated, the SRI
+still predicts unseen techniques ($R^2$ 0.77--0.86 vs.\ 0.54--0.71 for
+LPIPS) and coherence loss still dominates the risk (79--85\%). Part of
+ResNet-50's sensitivity to fine detail is learned: on these images its
+energy share falls from 22\% to 8--13\% and its sharpening flips from
+9.2\% to 3.9--5.3\%.
 
 \begin{figure}[t]
 \centering
@@ -557,20 +558,21 @@ modern CNNs, transformers.}
 other models, $R^2$ falls from 0.91 to 0.74 on ImageNet-val, mostly
 because ViT, with its distinct profile, is overestimated. A single scale
 factor, measured by running the target model on Gaussian blur alone,
-restores 0.84 (on ViT, from 0.35 to 0.91). It does not suffice for modern
-training: from the original ResNet-50 and ViT-B/16 to the five networks
-above, the ranking holds (0.83--0.94) but the scaled $R^2$ is only
-0.06--0.81; such networks need their own sweep.
+restores 0.84 (on ViT, from 0.35 to 0.91). Across training recipes the
+ranking holds (0.83--0.94) and the original ResNet-50 weights still fit
+the re-trained ResNet-50s ($R^2$ 0.78--0.81, unscaled), but the
+ViT-B/16 weights fail on CLIP and DINOv2 ($R^2\le0.52$ even rescaled),
+which need their own sweep.
 
 \textbf{Safe dose.} With the technique left out of the calibration
 ($\tau=1\%$), a new technique is safe on all models in only 38\%
 (CIFAR-10) and 57\% (ImageNet-val) of cases without a margin. With
 $\alpha=0.1$ ($c=0.18$ and $0.55$), the rule covers 13 of the 14
-techniques (95\% CI 66--100\%) and all 6 external techniques --- box
-filter, Perona--Malik, gamma, contrast stretching, WebP and factor
-resampling, chosen \emph{after} the main round --- on both datasets;
-unavailable when $c$ was set, they are the test that does not rely on
-exchangeability (SRI $R^2$ on them: 0.97 and 0.82). The price is dose:
+techniques (95\% CI 66--100\%) on both datasets. It also covers all 6
+external techniques (box filter, Perona--Malik, gamma, contrast
+stretching, WebP, factor resampling), chosen \emph{after} the main
+round and thus a test that does not rely on exchangeability (SRI $R^2$
+on them: 0.97 and 0.82). The price is dose:
 the rule recommends 29\% and 54\% of the truly safe dose, so it is a
 conservative screening filter, not a substitute for evaluating the
 model; $c$ transfers across datasets of the same resolution, not across
@@ -630,9 +632,8 @@ not for strong JPEG and median filtering.
 \textbf{Limitations.} (a) ``Improving'' is operationalized by each
 technique's stated goal and by BRISQUE, not by human judgment. (b) The SRI requires one
 calibration that runs the model, and a new model at least the scale
-factor, or a full sweep if trained differently; the conformal guarantee rests on few techniques and recommends
-conservative doses. (c) ImageNet-val was evaluated once, although its 50\,000 images give
-narrow CIs; the
+factor, or a full sweep if pre-trained differently; the conformal guarantee rests on few techniques and recommends
+conservative doses. (c) ImageNet-val was evaluated once (one seed); the
 original-resolution and modern-training tests use one dataset, and seven
 networks are few for significant rank correlations. (d) Global
 descriptors miss \emph{where} in the image the perturbation occurs. (e) The results hold for clean images; degraded inputs may benefit from
@@ -644,12 +645,13 @@ preprocessing.
 %=======================================================================
 
 The dose of a preprocessing step should be measured on the signal, not on
-the algorithm's parameter. Every classical technique has a damage threshold,
-often an early one, which its parameter and PSNR do not predict but the
+the algorithm's parameter. Every classical technique has a damage
+threshold, which its parameter and PSNR do not predict but the
 spectrum of the perturbation does, above all the loss of spectral
 coherence. Calibrated once per model, the SRI predicts the damage of
 unseen techniques and, with a conformal margin, gives a conservative dose
-without new runs of the network. Its weights describe the trained
+without running the network; modern training lowers the damage but not
+its mechanism. Its weights describe the trained
 network, but only readings confirmed by independent probes should be
 trusted: ViT's reliance on the lowest band, not a color sensitivity of
 Swin and ConvNeXt. Future work includes local spectral descriptors and a
